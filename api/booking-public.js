@@ -246,6 +246,8 @@ export default async function handler(req, res) {
         is_paid_in_full: financial.isPaidInFull,
         is_partial_paid: financial.isPartialPaid,
         is_pending: financial.isPending,
+        voucher_language: booking.voucher_language || booking.language || null,
+        language: booking.language || booking.voucher_language || null,
         notes: sanitizePublicNotes(booking.notes),
         agency_customers: customer
           ? {

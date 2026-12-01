@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
 import html2pdf from 'html2pdf.js';
 import {
   Printer,
@@ -9,7 +9,6 @@ import {
   Calendar,
   MapPin,
   User,
-  Phone,
   Mail,
   Car,
   Compass,
@@ -19,7 +18,6 @@ import {
   FileText,
   AlertCircle,
   CreditCard,
-  Building,
   QrCode,
   Copy,
   XCircle,
@@ -27,10 +25,9 @@ import {
   Loader2,
   RefreshCw,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { formatPrice } from '@/data/catalog';
 import { supabase } from '@/lib/supabase';
-import { buildWhatsAppLink, buildConciergeWhatsAppLink } from '@/utils/whatsapp';
+import { buildWhatsAppLink } from '@/utils/whatsapp';
 import {
   formatModalityLabel,
   formatCleanServiceTitle,
@@ -42,7 +39,21 @@ import {
   getDistinctDropoff,
   extractCompanions,
 } from '@/utils/reservationUtils';
-import { useLanguage } from '@/i18n/LanguageContext';
+import {
+  VOUCHER_LANGUAGE_OPTIONS,
+  normalizeVoucherLang,
+  getVoucherText,
+  formatVoucherDate,
+  formatVoucherIssuedTime,
+  formatVoucherPax,
+  translateModalityLabel,
+  translateServiceTitle,
+  translateCompanionType,
+  translateLocationFallback,
+  buildLocalizedConciergeMessage,
+  buildLocalizedProofMessage,
+  buildLocalizedSupportMessage,
+} from '@/utils/voucherTranslations';
 
 // Mocks dedicados para os códigos demonstrativos e fallbacks
 const DEMO_VOUCHERS = {
@@ -131,8 +142,6 @@ const DEMO_VOUCHERS = {
 
 export default function VoucherPage() {
   const { code } = useParams();
-  const navigate = useNavigate();
-  const { t, language } = useLanguage();
   const [booking, setBooking] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -142,8 +151,43 @@ export default function VoucherPage() {
   const [pixData, setPixData] = useState(null);
   const [copied, setCopied] = useState(false);
 
-  // SearchParams & Fornecedor Lock
-  const [searchParams] = useSearchParams();
+  // SearchParams & Fornecedor Lock & Idioma
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [manualLang, setManualLang] = useState(null);
+
+  const urlLang = useMemo(
+    () => normalizeVoucherLang(searchParams.get('lang') || searchParams.get('idioma')),
+    [searchParams]
+  );
+
+  const bookingLang = useMemo(
+    () => normalizeVoucherLang(booking?.voucher_language || booking?.language),
+    [booking]
+  );
+
+  const voucherLang = manualLang || urlLang || bookingLang || 'pt';
+
+  const vt = useCallback(
+    (key, params = {}) => getVoucherText(voucherLang, key, params),
+    [voucherLang]
+  );
+
+  const handleSelectVoucherLang = useCallback(
+    (nextLang) => {
+      const normalized = normalizeVoucherLang(nextLang) || 'pt';
+      setManualLang(normalized);
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.set('lang', normalized);
+          return next;
+        },
+        { replace: true }
+      );
+    },
+    [setSearchParams]
+  );
+
   const isSupplierLocked = useMemo(() => {
     return (
       searchParams.get('supplier') === 'true' ||
@@ -209,6 +253,8 @@ export default function VoucherPage() {
     return {
       code: raw.reservation_code || raw.code || targetCode,
       created_at: raw.created_at,
+      voucher_language: normalizeVoucherLang(raw.voucher_language || raw.language) || null,
+      language: normalizeVoucherLang(raw.language || raw.voucher_language) || null,
       client_name: cust.name || raw.client_name || 'Cliente',
       client_phone: cust.whatsapp || cust.phone || raw.client_phone || '',
       client_email: cleanEmail,
@@ -446,16 +492,16 @@ export default function VoucherPage() {
         }
 
         setIsPixModalOpen(false);
-        setStatusMessage({ type: 'success', text: 'Pagamento confirmado com sucesso pelo banco! Voucher oficial ativado.' });
+        setStatusMessage({ type: 'success', text: vt('paymentConfirmedMsg') });
         return;
       }
 
       setStatusMessage({
         type: 'pending',
-        text: 'Pagamento ainda não confirmado pelo banco. Se acabou de transferir pelo Pix, aguarde de 5 a 15 segundos para a compensação bancária.',
+        text: vt('paymentStillPendingMsg'),
       });
     } catch (e) {
-      setStatusMessage({ type: 'error', text: 'Erro ao verificar status. Tente novamente em alguns segundos.' });
+      setStatusMessage({ type: 'error', text: vt('paymentCheckErrorMsg') });
     } finally {
       setCheckingStatus(false);
     }
@@ -463,9 +509,7 @@ export default function VoucherPage() {
 
   const handleDownloadPdf = async () => {
     if (isPending) {
-      const confirmDownload = window.confirm(
-        'Atenção: Este voucher ainda está PENDENTE DE PAGAMENTO e não é válido para embarque. Deseja baixar a versão provisória mesmo assim?'
-      );
+      const confirmDownload = window.confirm(vt('pendingPdfConfirm'));
       if (!confirmDownload) return;
     }
 
@@ -474,7 +518,7 @@ export default function VoucherPage() {
 
     setDownloadingPdf(true);
     try {
-      const filename = `Voucher_${booking?.code || formattedCode}.pdf`;
+      const filename = `Voucher_${booking?.code || formattedCode}_${voucherLang.toUpperCase()}.pdf`;
       const opt = {
         margin: [2, 2, 2, 2],
         filename: filename,
@@ -499,7 +543,8 @@ export default function VoucherPage() {
             const style = clonedDoc.createElement('style');
             style.textContent = `
               .no-print { display: none !important; }
-              .print-card { width: 780px !important; max-width: 780px !important; min-width: 780px !important; font-size: 11.5px !important; color: #1e293b !important; }
+              .print-card { width: 780px !important; max-width: 780px !important; min-width: 780px !important; font-size: 11.5px !important; color: #1e293b !important; overflow-wrap: break-word !important; }
+              .print-card * { min-width: 0 !important; }
               .print-card .bg-gradient-to-r { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; padding: 12px 18px !important; }
               .print-card .sm\\:grid-cols-3, .print-card .grid-cols-1.sm\\:grid-cols-3 { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px !important; }
               .print-card .sm\\:grid-cols-2, .print-card .grid-cols-1.sm\\:grid-cols-2 { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
@@ -547,9 +592,9 @@ export default function VoucherPage() {
 
     if (financial.isCancelled) {
       return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">
-          <XCircle className="w-3.5 h-3.5" />
-          RESERVA CANCELADA
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300 leading-tight max-w-full">
+          <XCircle className="w-3.5 h-3.5 shrink-0" />
+          <span>{vt('statusCancelled')}</span>
         </span>
       );
     }
@@ -557,9 +602,9 @@ export default function VoucherPage() {
     // 1. Pagamento Quitado (valor_pago >= valor_total ou saldo_restante <= 0)
     if (financial.isPaidInFull) {
       return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-          <CheckCircle className="w-3.5 h-3.5" />
-          CONFIRMADA — PAGAMENTO QUITADO (100%)
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 leading-tight max-w-full">
+          <CheckCircle className="w-3.5 h-3.5 shrink-0" />
+          <span>{vt('statusPaidInFull')}</span>
         </span>
       );
     }
@@ -567,9 +612,9 @@ export default function VoucherPage() {
     // 2. Sinal Pago (valor_pago > 0 e saldo_restante > 0)
     if (financial.isPartialPaid) {
       return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-          <CheckCircle className="w-3.5 h-3.5 text-emerald-700" />
-          CONFIRMADA — SINAL PAGO ({financial.paidPercentage}%)
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 leading-tight max-w-full">
+          <CheckCircle className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+          <span>{vt('statusPartialPaid', { pct: financial.paidPercentage })}</span>
         </span>
       );
     }
@@ -577,55 +622,52 @@ export default function VoucherPage() {
     // 3. Confirmada operacionalmente no HotelOps sem pendência de pagamento
     if (financial.isConfirmed) {
       return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-          <CheckCircle className="w-3.5 h-3.5 text-emerald-700" />
-          RESERVA CONFIRMADA
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 leading-tight max-w-full">
+          <CheckCircle className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+          <span>{vt('statusConfirmed')}</span>
         </span>
       );
     }
 
     // 4. Pagamento Pendente (valor_pago == 0 e pendente)
     return (
-      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
-        <Clock className="w-3.5 h-3.5 text-amber-700 animate-pulse" />
-        PAGAMENTO PENDENTE · AGUARDANDO COMPENSAÇÃO
+      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 leading-tight max-w-full">
+        <Clock className="w-3.5 h-3.5 text-amber-700 animate-pulse shrink-0" />
+        <span>{vt('statusPending')}</span>
       </span>
     );
-  }, [booking, financial]);
-
-  const urlLang = (searchParams.get('lang') || searchParams.get('idioma') || '').toLowerCase();
-  const isEnglish = urlLang === 'en';
+  }, [booking, financial, vt]);
 
   const conciergeUrl = useMemo(() => {
     if (!booking) return '';
     const firstItem = booking.items?.[0];
-    const mainService = firstItem ? formatCleanServiceTitle(firstItem) : 'Transfer / Passeio em Jericoacoara';
-    const mainDate = booking.items?.[0]?.date
-      ? new Date(booking.items[0].date + 'T00:00:00').toLocaleDateString(isEnglish ? 'en-US' : 'pt-BR')
-      : 'A combinar';
+    const mainService = firstItem
+      ? translateServiceTitle(formatCleanServiceTitle(firstItem), voucherLang)
+      : 'Transfer / Jericoacoara';
+    const mainDate = formatVoucherDate(booking.items?.[0]?.date, voucherLang);
     const codeToUse = booking.code || formattedCode;
-    return buildConciergeWhatsAppLink({
-      serviceName: mainService,
-      code: codeToUse,
-      date: mainDate,
-      isEnglish,
-    });
-  }, [booking, formattedCode, isEnglish]);
+    return buildWhatsAppLink(
+      buildLocalizedConciergeMessage({
+        serviceName: mainService,
+        code: codeToUse,
+        date: mainDate,
+        lang: voucherLang,
+      })
+    );
+  }, [booking, formattedCode, voucherLang]);
 
   const whatsappProofUrl = useMemo(() => {
     const codeToUse = booking?.reservation_code || booking?.code || formattedCode;
-    const text = `Olá! Acabei de realizar o pagamento do Pix da minha reserva no site. Localizador: ${codeToUse}. Segue o comprovante em anexo.`;
-    return `https://wa.me/5588988463182?text=${encodeURIComponent(text)}`;
-  }, [booking, formattedCode]);
+    return buildWhatsAppLink(buildLocalizedProofMessage(codeToUse, voucherLang));
+  }, [booking, formattedCode, voucherLang]);
 
   const whatsappSupportUrl = useMemo(() => {
-    const text = `Olá! Gostaria de suporte sobre meu voucher de reserva: *${formattedCode}*`;
-    return buildWhatsAppLink(text);
-  }, [formattedCode]);
+    return buildWhatsAppLink(buildLocalizedSupportMessage(formattedCode, voucherLang));
+  }, [formattedCode, voucherLang]);
 
   const handleOpenEmailModal = () => {
     setEmailInput(booking?.client_email || '');
-    setEmailLang(isEnglish ? 'en' : 'pt');
+    setEmailLang(voucherLang === 'en' ? 'en' : 'pt');
     setEmailFeedback(null);
     setIsEmailModalOpen(true);
   };
@@ -636,7 +678,7 @@ export default function VoucherPage() {
     if (!targetEmail || !targetEmail.includes('@') || !targetEmail.includes('.')) {
       setEmailFeedback({
         type: 'error',
-        message: emailLang === 'en' ? 'Please provide a valid email address.' : 'Por favor, informe um endereço de e-mail válido.',
+        message: vt('emailInvalidError'),
       });
       return;
     }
@@ -661,9 +703,7 @@ export default function VoucherPage() {
       if (res.ok && data.success) {
         setEmailFeedback({
           type: 'success',
-          message: emailLang === 'en'
-            ? `Official voucher successfully sent to ${targetEmail}!`
-            : `Voucher oficial enviado com sucesso para ${targetEmail}!`,
+          message: vt('emailSuccessMsg', { email: targetEmail }),
         });
 
         // Atualiza o estado local do e-mail do cliente se estivesse vazio
@@ -676,14 +716,14 @@ export default function VoucherPage() {
       } else {
         setEmailFeedback({
           type: 'error',
-          message: data.error || data.message || (emailLang === 'en' ? 'Failed to send email. Please try again.' : 'Erro ao enviar e-mail. Tente novamente.'),
+          message: data.error || data.message || vt('emailFailMsg'),
         });
       }
     } catch (err) {
       console.error('[VoucherPage] Erro ao disparar e-mail:', err);
       setEmailFeedback({
         type: 'error',
-        message: emailLang === 'en' ? 'Connection error. Please try again.' : 'Erro de conexão ao enviar e-mail. Tente novamente.',
+        message: vt('emailConnError'),
       });
     } finally {
       setSendingEmail(false);
@@ -695,7 +735,7 @@ export default function VoucherPage() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
         <div className="text-center space-y-3">
           <div className="w-12 h-12 border-4 border-[#2C7A7B] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-sm font-semibold text-gray-600">Carregando Voucher Oficial...</p>
+          <p className="text-sm font-semibold text-gray-600">{vt('loading')}</p>
         </div>
       </div>
     );
@@ -709,11 +749,13 @@ export default function VoucherPage() {
             <AlertCircle className="w-8 h-8" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Reserva Não Encontrada</h2>
-            <p className="text-xs font-mono text-gray-500 mt-1">Localizador: <span className="font-bold text-gray-700">{formattedCode}</span></p>
+            <h2 className="text-xl font-bold text-gray-900">{vt('notFoundTitle')}</h2>
+            <p className="text-xs font-mono text-gray-500 mt-1">
+              {vt('locatorLabel')} <span className="font-bold text-gray-700">{formattedCode}</span>
+            </p>
           </div>
           <p className="text-sm text-gray-600 leading-relaxed">
-            Não foi localizado nenhum agendamento registrado com o código fornecido. Verifique se o código está correto ou entre em contato com nossa equipe de suporte.
+            {vt('notFoundDescription')}
           </p>
           <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
             <Link
@@ -721,7 +763,7 @@ export default function VoucherPage() {
               className="inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition-all"
             >
               <ArrowLeft className="w-4 h-4" />
-              Voltar ao Site
+              {vt('backToSite')}
             </Link>
             <a
               href={whatsappSupportUrl}
@@ -730,7 +772,7 @@ export default function VoucherPage() {
               className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition-all"
             >
               <MessageCircle className="w-4 h-4" />
-              Suporte WhatsApp
+              {vt('whatsappSupport')}
             </a>
           </div>
         </div>
@@ -739,7 +781,7 @@ export default function VoucherPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 text-gray-900 py-2 sm:py-6 px-1.5 sm:px-4 print:bg-white print:p-0">
+    <div className="min-h-screen bg-slate-100 text-gray-900 py-2 sm:py-6 px-1.5 sm:px-4 print:bg-white print:p-0 overflow-x-hidden">
       <style>{`
         @media print {
           @page { size: A4 portrait; margin: 3mm; }
@@ -757,41 +799,73 @@ export default function VoucherPage() {
       `}</style>
 
       {/* Top Controls Bar (No Print) */}
-      <div className="max-w-3xl mx-auto mb-3 sm:mb-6 flex flex-wrap items-center justify-between gap-2.5 no-print">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-gray-700 hover:text-[#2C7A7B] transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Voltar ao Site
-        </Link>
+      <div className="max-w-3xl mx-auto mb-3 sm:mb-6 flex flex-col gap-2.5 no-print">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-gray-700 hover:text-[#2C7A7B] transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4 shrink-0" />
+            <span>{vt('backToSite')}</span>
+          </Link>
 
-        <div className="flex flex-wrap items-center gap-2">
+          {/* Discreet Language Selector: PT | EN | ES | FR */}
+          <div
+            role="group"
+            aria-label="Voucher Language"
+            className="inline-flex items-center bg-white/95 backdrop-blur-xs border border-gray-200 rounded-xl p-0.5 shadow-xs"
+          >
+            {VOUCHER_LANGUAGE_OPTIONS.map((opt, idx) => {
+              const active = voucherLang === opt.code;
+              return (
+                <React.Fragment key={opt.code}>
+                  {idx > 0 && <span className="h-3.5 w-px bg-gray-200 mx-0.5" aria-hidden="true" />}
+                  <button
+                    type="button"
+                    onClick={() => handleSelectVoucherLang(opt.code)}
+                    title={opt.name}
+                    aria-pressed={active}
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                      active
+                        ? 'bg-[#2C7A7B] text-white shadow-xs'
+                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                    }`}
+                  >
+                    <span className="text-xs leading-none" aria-hidden="true">{opt.flag}</span>
+                    <span>{opt.label}</span>
+                  </button>
+                </React.Fragment>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <button
             onClick={handleDownloadPdf}
             disabled={downloadingPdf}
             className="inline-flex items-center gap-2 bg-[#2C7A7B] hover:bg-[#235f60] text-white font-bold text-xs sm:text-sm px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl shadow-sm transition-all cursor-pointer disabled:opacity-60"
           >
-            {downloadingPdf ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-            {downloadingPdf ? 'Baixando PDF...' : 'Baixar Voucher (PDF)'}
+            {downloadingPdf ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <Download className="w-4 h-4 shrink-0" />}
+            <span>{downloadingPdf ? vt('downloadingPdf') : vt('downloadPdf')}</span>
           </button>
 
           <button
             onClick={handlePrint}
             className="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
           >
-            <Printer className="w-4 h-4" />
-            Imprimir
+            <Printer className="w-4 h-4 shrink-0" />
+            <span>{vt('print')}</span>
           </button>
 
           {!isSupplierLocked && (
             <button
               onClick={handleOpenEmailModal}
               className="inline-flex items-center gap-2 bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs sm:text-sm px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
-              title="Disparar voucher oficial por e-mail"
+              title={vt('sendByEmailTitle')}
             >
-              <Mail className="w-4 h-4 text-emerald-400" />
-              <span>Enviar por E-mail</span>
+              <Mail className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span>{vt('sendByEmail')}</span>
             </button>
           )}
 
@@ -801,8 +875,8 @@ export default function VoucherPage() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs sm:text-sm px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
           >
-            <MessageCircle className="w-4 h-4" />
-            {!isPending ? (isEnglish ? 'VIP Concierge' : 'Concierge WhatsApp') : 'Suporte WhatsApp'}
+            <MessageCircle className="w-4 h-4 shrink-0" />
+            <span>{!isPending ? vt('vipConcierge') : vt('whatsappSupport')}</span>
           </a>
         </div>
       </div>
@@ -812,29 +886,32 @@ export default function VoucherPage() {
         
         {/* Header Branding */}
         <div className="bg-gradient-to-r from-gray-900 via-slate-800 to-[#1e4e4f] text-white p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-gray-800">
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 mb-0.5">
               <span className="text-[#D4AF37] font-extrabold tracking-wider text-lg sm:text-2xl">JERICOACOARA</span>
               <span className="bg-[#D4AF37] text-gray-900 text-[10px] font-black px-2 py-0.5 rounded uppercase">PREMIUM</span>
             </div>
-            <p className="text-[10px] sm:text-xs text-gray-300 font-medium tracking-wide">
-              {isPending ? 'VOUCHER PROVISÓRIO — AGUARDANDO CONFIRMAÇÃO DO PAGAMENTO' : 'VOUCHER OFICIAL — RESERVA CONFIRMADA'}
+            <p className="text-[10px] sm:text-xs text-gray-300 font-medium tracking-wide leading-snug">
+              {isPending ? vt('headerSubtitlePending') : vt('headerSubtitleConfirmed')}
             </p>
           </div>
 
-          <div className="bg-white/10 backdrop-blur-sm px-3.5 py-1.5 sm:py-2 rounded-xl border border-white/20 sm:text-right">
-            <p className="text-[9px] sm:text-[10px] uppercase text-gray-300 font-bold tracking-widest">CÓDIGO LOCALIZADOR</p>
+          <div className="bg-white/10 backdrop-blur-sm px-3.5 py-1.5 sm:py-2 rounded-xl border border-white/20 sm:text-right shrink-0">
+            <p className="text-[9px] sm:text-[10px] uppercase text-gray-300 font-bold tracking-widest">{vt('headerLocatorTitle')}</p>
             <p className="font-mono text-lg sm:text-2xl font-black text-[#D4AF37] tracking-wider">{booking.code}</p>
           </div>
         </div>
 
         {/* Status Bar */}
         <div className="bg-slate-50 px-3.5 sm:px-5 py-2.5 sm:py-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0 max-w-full">
             {statusBadge}
           </div>
           <p className="text-[10px] sm:text-[11px] text-gray-500 font-medium">
-            Emissão: {new Date(booking.created_at || Date.now()).toLocaleDateString('pt-BR')} às {new Date(booking.created_at || Date.now()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+            {vt('issuedAt', {
+              date: formatVoucherDate(booking.created_at || Date.now(), voucherLang),
+              time: formatVoucherIssuedTime(booking.created_at || Date.now()),
+            })}
           </p>
         </div>
 
@@ -843,19 +920,19 @@ export default function VoucherPage() {
           <div className="bg-rose-50 border-b border-rose-200 px-3.5 sm:px-5 py-3 no-print">
             <div className="flex items-center gap-2 text-rose-900 font-bold text-xs">
               <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
-              <span>Esta reserva consta como cancelada. Em caso de dúvidas, entre em contato com nosso suporte.</span>
+              <span>{vt('cancelledBanner')}</span>
             </div>
           </div>
         ) : isPending ? (
           <div className="bg-gradient-to-r from-amber-50 via-orange-50/70 to-amber-50 border-b border-amber-200/80 px-3.5 sm:px-5 py-3 sm:py-3.5 no-print">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div className="space-y-0.5">
+              <div className="space-y-0.5 min-w-0">
                 <h4 className="text-xs font-extrabold text-amber-950 flex items-center gap-2">
                   <Clock className="w-4 h-4 text-amber-600 shrink-0 animate-pulse" />
-                  Voucher Provisório — Aguardando Compensação Bancária
+                  <span>{vt('pendingBannerTitle')}</span>
                 </h4>
                 <p className="text-[11px] text-amber-900 leading-relaxed max-w-xl">
-                  Este voucher ainda <strong>não é válido para embarque</strong>. A vaga e o veículo serão reservados oficialmente assim que o pagamento via Pix ou cartão for identificado pelo banco.
+                  {vt('pendingBannerText')}
                 </p>
                 {statusMessage && (
                   <p className={`text-[11px] font-semibold mt-1 ${statusMessage.type === 'success' ? 'text-emerald-700' : 'text-amber-800'}`}>
@@ -870,9 +947,18 @@ export default function VoucherPage() {
                   disabled={checkingStatus}
                   className="inline-flex items-center justify-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
                 >
-                  {checkingStatus ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
-                  <span>Verificar Pagamento Agora</span>
+                  {checkingStatus ? <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" /> : <RefreshCw className="w-3.5 h-3.5 shrink-0" />}
+                  <span>{vt('verifyPaymentNow')}</span>
                 </button>
+                <a
+                  href={whatsappProofUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-xs transition-all cursor-pointer"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{vt('sendWhatsappProof')}</span>
+                </a>
               </div>
             </div>
           </div>
@@ -881,37 +967,35 @@ export default function VoucherPage() {
             <div className="bg-gradient-to-r from-emerald-50 via-teal-50/50 to-emerald-50 border-b border-emerald-200/80 px-3.5 sm:px-5 py-2.5 sm:py-3.5 no-print">
               <div className="flex items-center gap-2 text-emerald-950 font-bold text-xs">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Voucher Oficial Ativado & Reserva 100% Garantida com Suporte Operacional</span>
+                <span>{vt('confirmedBanner')}</span>
               </div>
             </div>
 
             {/* Card Concierge em Destaque — Alinhamento VIP Pós-Reserva */}
             <div className="bg-gradient-to-r from-slate-900 via-gray-900 to-[#0e2729] text-white p-4 sm:p-5 border-b border-emerald-500/30 no-print">
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                <div className="space-y-1.5 max-w-xl">
-                  <div className="flex items-center gap-2">
+                <div className="space-y-1.5 max-w-xl min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="bg-[#D4AF37] text-gray-950 text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">
-                      {isEnglish ? 'RECOMMENDED NEXT STEP' : 'PRÓXIMO PASSO RECOMENDADO'}
+                      {vt('conciergeBadge')}
                     </span>
                     <span className="text-emerald-400 text-xs font-bold flex items-center gap-1">
-                      <CheckCircle className="w-3.5 h-3.5" />
-                      {isPaidInFull
-                        ? (isEnglish ? 'Payment Confirmed' : 'Pagamento Confirmado')
-                        : isPartialPaid
-                        ? (isEnglish ? `Deposit Paid (${financial?.paidPercentage}%)` : `Sinal Pago (${financial?.paidPercentage}%)`)
-                        : (isEnglish ? 'Reservation Confirmed' : 'Reserva Confirmada')}
+                      <CheckCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        {isPaidInFull
+                          ? vt('conciergeStatusPaidFull')
+                          : isPartialPaid
+                          ? vt('conciergeStatusDeposit', { pct: financial?.paidPercentage })
+                          : vt('conciergeStatusConfirmed')}
+                      </span>
                     </span>
                   </div>
                   <h3 className="text-sm sm:text-base font-extrabold text-white tracking-tight flex items-center gap-2">
-                    <MessageCircle className="w-4 h-4 text-[#25D366]" />
-                    {isEnglish
-                      ? 'Align Your Reservation with our 24/7 VIP Concierge'
-                      : 'Alinhe os detalhes com nosso Concierge 24h'}
+                    <MessageCircle className="w-4 h-4 text-[#25D366] shrink-0" />
+                    <span>{vt('conciergeTitle')}</span>
                   </h3>
                   <p className="text-xs text-gray-300 leading-relaxed">
-                    {isEnglish
-                      ? 'Our dedicated team is ready on WhatsApp to synchronize your exact pickup time, hotel address, and answer any questions with VIP priority.'
-                      : 'Nossa equipe está à disposição no WhatsApp para alinhar seu horário exato de saída, detalhes da hospedagem e tirar qualquer dúvida.'}
+                    {vt('conciergeText')}
                   </p>
                 </div>
 
@@ -921,8 +1005,8 @@ export default function VoucherPage() {
                   rel="noopener noreferrer"
                   className="w-full md:w-auto inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-lg shadow-emerald-950/40 transition-all transform hover:scale-[1.02] active:scale-[0.98] shrink-0 cursor-pointer"
                 >
-                  <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5" />
-                  <span>{isEnglish ? 'Speak with Concierge on WhatsApp' : 'Falar com o Concierge no WhatsApp'}</span>
+                  <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                  <span>{vt('conciergeButton')}</span>
                 </a>
               </div>
             </div>
@@ -934,24 +1018,24 @@ export default function VoucherPage() {
           {/* Section 1: Customer Details */}
           <div className="border border-gray-200 rounded-xl p-3 sm:p-3.5 bg-gray-50/50">
             <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-[#2C7A7B]" />
-              Dados do Titular da Reserva
+              <User className="w-3.5 h-3.5 text-[#2C7A7B] shrink-0" />
+              <span>{vt('holderSectionTitle')}</span>
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-xs">
-              <div>
-                <span className="text-[10px] sm:text-xs text-gray-400 block font-semibold uppercase">Nome Completo</span>
-                <span className="font-extrabold text-xs sm:text-sm text-gray-900">{booking.client_name}</span>
+              <div className="min-w-0">
+                <span className="text-[10px] sm:text-xs text-gray-400 block font-semibold uppercase">{vt('fullName')}</span>
+                <span className="font-extrabold text-xs sm:text-sm text-gray-900 break-words">{booking.client_name}</span>
               </div>
-              <div>
-                <span className="text-[10px] sm:text-xs text-gray-400 block font-semibold uppercase">Telefone / WhatsApp</span>
-                <span className="font-bold text-xs sm:text-sm text-gray-800">{booking.client_phone || '(88) 98846-3182'}</span>
+              <div className="min-w-0">
+                <span className="text-[10px] sm:text-xs text-gray-400 block font-semibold uppercase">{vt('phoneWhatsapp')}</span>
+                <span className="font-bold text-xs sm:text-sm text-gray-800 break-words">{booking.client_phone || '(88) 98846-3182'}</span>
               </div>
-              <div>
-                <span className="text-[10px] sm:text-xs text-gray-400 block font-semibold uppercase">E-mail</span>
-                <span className="font-bold text-xs sm:text-sm text-gray-800">
+              <div className="min-w-0">
+                <span className="text-[10px] sm:text-xs text-gray-400 block font-semibold uppercase">{vt('email')}</span>
+                <span className="font-bold text-xs sm:text-sm text-gray-800 break-all sm:break-words">
                   {booking.client_email && booking.client_email.trim() !== '' && !booking.client_email.toLowerCase().includes('example.com')
                     ? booking.client_email
-                    : 'Não informado'}
+                    : vt('notInformed')}
                 </span>
               </div>
             </div>
@@ -959,8 +1043,8 @@ export default function VoucherPage() {
             {Array.isArray(booking.companions) && booking.companions.length > 0 && (
               <div className="mt-3 pt-2.5 border-t border-gray-200/80">
                 <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
-                  <Users className="w-3 h-3 text-[#2C7A7B]" />
-                  Acompanhantes
+                  <Users className="w-3 h-3 text-[#2C7A7B] shrink-0" />
+                  <span>{vt('companions')}</span>
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {booking.companions.map((comp, idx) => (
@@ -970,7 +1054,9 @@ export default function VoucherPage() {
                     >
                       <span>{comp.name}</span>
                       {comp.type && (
-                        <span className="text-[10px] text-[#2C7A7B] font-bold">· {comp.type}</span>
+                        <span className="text-[10px] text-[#2C7A7B] font-bold">
+                          · {translateCompanionType(comp.type, voucherLang)}
+                        </span>
                       )}
                     </span>
                   ))}
@@ -981,33 +1067,27 @@ export default function VoucherPage() {
 
           {/* Section 2: Service Details */}
           <div className="border border-gray-200 rounded-xl p-3 sm:p-3.5 space-y-3">
-            <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center justify-between">
-              <span className="flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5 text-[#2C7A7B]" />
-                Resumo do(s) Serviço(s) Contratado(s)
+            <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider flex flex-wrap items-center justify-between gap-1.5">
+              <span className="flex items-center gap-1.5 min-w-0">
+                <FileText className="w-3.5 h-3.5 text-[#2C7A7B] shrink-0" />
+                <span>{vt('servicesSectionTitle')}</span>
               </span>
               {booking.items?.length > 1 && (
-                <span className="bg-[#2C7A7B]/10 text-[#2C7A7B] text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
-                  Pacote com {booking.items.length} Serviços
+                <span className="bg-[#2C7A7B]/10 text-[#2C7A7B] text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shrink-0">
+                  {vt('packageCount', { count: booking.items.length })}
                 </span>
               )}
             </h3>
 
             {(() => {
               const allItems = booking.items || [];
-              const transferItems = allItems.filter((it) => isTransferService(it));
-              const tourItems = allItems.filter((it) => !isTransferService(it));
+              const totalCount = allItems.length;
+              const indexedItems = allItems.map((it, idx) => ({ item: it, globalIndex: idx + 1 }));
+              const transferItems = indexedItems.filter(({ item }) => isTransferService(item));
+              const tourItems = indexedItems.filter(({ item }) => !isTransferService(item));
 
-              const formatBrDate = (iso) =>
-                iso ? new Date(iso + 'T00:00:00').toLocaleDateString('pt-BR') : 'A combinar';
-
-              const formatPax = (item) => {
-                const adults = Number(item.pax_adults || 0);
-                const children = Number(item.pax_children || 0);
-                if (adults > 0 && children > 0) return `${adults} adulto(s), ${children} criança(s)`;
-                if (adults + children > 0) return `${adults + children} pessoa(s)`;
-                return `${item.pax || 1} pessoa(s)`;
-              };
+              const formatTimeStr = (time) =>
+                time ? ` ${vt('atTimePrefix')} ${time}${vt('timeSuffix')}` : '';
 
               return (
                 <div className="space-y-4">
@@ -1015,47 +1095,67 @@ export default function VoucherPage() {
                   {transferItems.length > 0 && (
                     <div className="space-y-2">
                       <div className="flex items-center gap-1.5 border-b border-gray-200 pb-1.5">
-                        <Car className="w-3.5 h-3.5 text-[#2C7A7B]" />
+                        <Car className="w-3.5 h-3.5 text-[#2C7A7B] shrink-0" />
                         <h4 className="text-xs font-extrabold uppercase tracking-wider text-gray-700">
-                          Transfers &amp; Translados
+                          {vt('transfersGroupTitle')}
                         </h4>
                       </div>
 
                       <div className="space-y-2">
-                        {transferItems.map((item, idx) => {
-                          const vehicleTag = formatModalityLabel(item);
-                          const dateIda = formatBrDate(item.date);
-                          const timeIda = item.time ? ` às ${item.time}h` : '';
-                          const origIda = item.pickup_location || 'A combinar';
-                          const destIda = item.dropoff_location || 'A combinar';
+                        {transferItems.map(({ item, globalIndex }, idx) => {
+                          const vehicleTag = translateModalityLabel(formatModalityLabel(item), voucherLang);
+                          const dateIda = formatVoucherDate(item.date, voucherLang);
+                          const timeIda = formatTimeStr(item.time);
+                          const origIda = translateLocationFallback(item.pickup_location, voucherLang);
+                          const destIda = translateLocationFallback(item.dropoff_location, voucherLang);
 
-                          const dateVolta = formatBrDate(item.date_end);
-                          const timeVolta = item.time_end ? ` às ${item.time_end}h` : '';
-                          const origVolta = item.return_pickup_location || item.dropoff_location || 'A combinar';
-                          const destVolta = item.return_dropoff_location || item.pickup_location || 'A combinar';
+                          const dateVolta = formatVoucherDate(item.date_end, voucherLang);
+                          const timeVolta = formatTimeStr(item.time_end);
+                          const origVolta = translateLocationFallback(
+                            item.return_pickup_location || item.dropoff_location,
+                            voucherLang
+                          );
+                          const destVolta = translateLocationFallback(
+                            item.return_dropoff_location || item.pickup_location,
+                            voucherLang
+                          );
 
                           return (
                             <div key={`tr-${idx}`} className="rounded-xl border border-gray-200 bg-slate-50/50 p-3 space-y-2">
                               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
-                                <h5 className="font-extrabold text-sm sm:text-base text-gray-900 leading-snug">
-                                  {formatCleanServiceTitle(item)}
-                                </h5>
-                                <span className="inline-flex items-center gap-1 self-start sm:self-auto px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#2C7A7B]/10 text-[#2C7A7B] border border-[#2C7A7B]/20 shrink-0">
-                                  <Car className="w-3 h-3" />
-                                  {vehicleTag}
+                                <div className="min-w-0 space-y-0.5">
+                                  {totalCount > 1 && (
+                                    <span className="inline-block text-[9px] font-extrabold uppercase tracking-wider text-[#2C7A7B]">
+                                      {vt('serviceIndexOf', { index: globalIndex, total: totalCount })}
+                                    </span>
+                                  )}
+                                  <h5 className="font-extrabold text-sm sm:text-base text-gray-900 leading-snug break-words">
+                                    {translateServiceTitle(formatCleanServiceTitle(item), voucherLang)}
+                                  </h5>
+                                </div>
+                                <span
+                                  title={vt('vehicleModalityLabel')}
+                                  className="inline-flex items-center gap-1 self-start sm:self-auto px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#2C7A7B]/10 text-[#2C7A7B] border border-[#2C7A7B]/20 shrink-0 max-w-full"
+                                >
+                                  <Car className="w-3 h-3 shrink-0" />
+                                  <span className="truncate">{vehicleTag}</span>
                                 </span>
                               </div>
 
                               <div className="space-y-1 text-xs text-gray-800 bg-white rounded-lg border border-gray-200/80 px-3 py-2">
-                                <p className="leading-relaxed">
-                                  <span className="inline-block font-extrabold text-emerald-700 uppercase text-[10px] tracking-wider mr-1.5">Ida:</span>
+                                <p className="leading-relaxed break-words">
+                                  <span className="inline-block font-extrabold text-emerald-700 uppercase text-[10px] tracking-wider mr-1.5">
+                                    {vt('outboundLabel')}
+                                  </span>
                                   <span className="font-bold">{dateIda}{timeIda}</span>
                                   <span className="text-gray-400 mx-1.5">—</span>
                                   <span className="font-semibold text-gray-900">{origIda} → {destIda}</span>
                                 </p>
                                 {item.isRoundTrip && (
-                                  <p className="leading-relaxed pt-1 border-t border-gray-100">
-                                    <span className="inline-block font-extrabold text-cyan-700 uppercase text-[10px] tracking-wider mr-1.5">Volta:</span>
+                                  <p className="leading-relaxed pt-1 border-t border-gray-100 break-words">
+                                    <span className="inline-block font-extrabold text-cyan-700 uppercase text-[10px] tracking-wider mr-1.5">
+                                      {vt('returnLabel')}
+                                    </span>
                                     <span className="font-bold">{dateVolta}{timeVolta}</span>
                                     <span className="text-gray-400 mx-1.5">—</span>
                                     <span className="font-semibold text-gray-900">{origVolta} → {destVolta}</span>
@@ -1063,20 +1163,20 @@ export default function VoucherPage() {
                                 )}
                               </div>
 
-                              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-gray-600">
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-600">
                                 <span className="inline-flex items-center gap-1 font-semibold">
-                                  <Users className="w-3.5 h-3.5 text-[#2C7A7B]" />
-                                  {formatPax(item)}
+                                  <Users className="w-3.5 h-3.5 text-[#2C7A7B] shrink-0" />
+                                  <span>{formatVoucherPax(item, voucherLang)}</span>
                                 </span>
                                 <span className="text-gray-400">•</span>
                                 <span className="font-semibold text-gray-700">
-                                  {item.isRoundTrip ? 'Trecho: Ida e Volta' : 'Trecho: Somente Ida'}
+                                  {item.isRoundTrip ? vt('tripRoundTrip') : vt('tripOneWay')}
                                 </span>
                               </div>
 
                               {item.notes && (
-                                <p className="text-[11px] text-gray-600 bg-white px-2.5 py-1.5 rounded-lg border border-gray-100">
-                                  <strong className="text-gray-700">Observação:</strong> {item.notes}
+                                <p className="text-[11px] text-gray-600 bg-white px-2.5 py-1.5 rounded-lg border border-gray-100 break-words">
+                                  <strong className="text-gray-700">{vt('observationLabel')}</strong> {item.notes}
                                 </p>
                               )}
                             </div>
@@ -1091,70 +1191,90 @@ export default function VoucherPage() {
                     <div className="space-y-2">
                       <div className="border-b border-gray-200 pb-1.5">
                         <div className="flex items-center gap-1.5">
-                          <Compass className="w-3.5 h-3.5 text-[#2C7A7B]" />
+                          <Compass className="w-3.5 h-3.5 text-[#2C7A7B] shrink-0" />
                           <h4 className="text-xs font-extrabold uppercase tracking-wider text-gray-700">
-                            Passeios &amp; Experiências
+                            {vt('toursGroupTitle')}
                           </h4>
                         </div>
                         <p className="text-[11px] text-gray-500 mt-0.5">
-                          Embarque e retorno na mesma hospedagem informada, salvo observação específica.
+                          {vt('toursGroupNote')}
                         </p>
                       </div>
 
                       <div className="space-y-2">
-                        {tourItems.map((item, idx) => {
-                          const vehicleTag = formatModalityLabel(item);
-                          const dateStr = formatBrDate(item.date);
-                          const timeStr = item.time ? ` às ${item.time}h` : ' · Horário a combinar';
+                        {tourItems.map(({ item, globalIndex }, idx) => {
+                          const vehicleTag = translateModalityLabel(formatModalityLabel(item), voucherLang);
+                          const dateStr = formatVoucherDate(item.date, voucherLang);
+                          const timeStr = item.time
+                            ? formatTimeStr(item.time)
+                            : ` · ${vt('timeToBeConfirmed')}`;
                           const distinctDropoff = getDistinctDropoff(item.pickup_location, item.dropoff_location);
 
                           return (
                             <div key={`tour-${idx}`} className="rounded-xl border border-gray-200 bg-slate-50/50 p-3 space-y-2">
                               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
-                                <h5 className="font-extrabold text-sm sm:text-base text-gray-900 leading-snug">
-                                  {formatCleanServiceTitle(item)}
-                                </h5>
-                                <span className="inline-flex items-center gap-1 self-start sm:self-auto px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#2C7A7B]/10 text-[#2C7A7B] border border-[#2C7A7B]/20 shrink-0">
-                                  <Car className="w-3 h-3" />
-                                  {vehicleTag}
+                                <div className="min-w-0 space-y-0.5">
+                                  {totalCount > 1 && (
+                                    <span className="inline-block text-[9px] font-extrabold uppercase tracking-wider text-[#2C7A7B]">
+                                      {vt('serviceIndexOf', { index: globalIndex, total: totalCount })}
+                                    </span>
+                                  )}
+                                  <h5 className="font-extrabold text-sm sm:text-base text-gray-900 leading-snug break-words">
+                                    {translateServiceTitle(formatCleanServiceTitle(item), voucherLang)}
+                                  </h5>
+                                </div>
+                                <span
+                                  title={vt('vehicleModalityLabel')}
+                                  className="inline-flex items-center gap-1 self-start sm:self-auto px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#2C7A7B]/10 text-[#2C7A7B] border border-[#2C7A7B]/20 shrink-0 max-w-full"
+                                >
+                                  <Car className="w-3 h-3 shrink-0" />
+                                  <span className="truncate">{vehicleTag}</span>
                                 </span>
                               </div>
 
                               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-gray-800 bg-white rounded-lg border border-gray-200/80 px-3 py-2">
-                                <div className="flex items-center gap-1.5">
-                                  <Calendar className="w-3.5 h-3.5 text-[#2C7A7B] shrink-0" />
-                                  <div>
-                                    <span className="text-[10px] text-gray-400 uppercase font-bold block leading-none mb-0.5">Data &amp; Horário</span>
-                                    <span className="font-bold text-gray-900">{dateStr}{timeStr}</span>
+                                <div className="flex items-start gap-1.5 min-w-0">
+                                  <Calendar className="w-3.5 h-3.5 text-[#2C7A7B] shrink-0 mt-0.5" />
+                                  <div className="min-w-0">
+                                    <span className="text-[10px] text-gray-400 uppercase font-bold block leading-tight mb-0.5">
+                                      {vt('departureDateTimeLabel')}
+                                    </span>
+                                    <span className="font-bold text-gray-900 break-words">{dateStr}{timeStr}</span>
                                   </div>
                                 </div>
 
-                                <div className="flex items-center gap-1.5">
-                                  <MapPin className="w-3.5 h-3.5 text-[#2C7A7B] shrink-0" />
-                                  <div>
-                                    <span className="text-[10px] text-gray-400 uppercase font-bold block leading-none mb-0.5">Local de Saída / Embarque</span>
-                                    <span className="font-bold text-gray-900">{item.pickup_location || 'A combinar com o motorista'}</span>
+                                <div className="flex items-start gap-1.5 min-w-0">
+                                  <MapPin className="w-3.5 h-3.5 text-[#2C7A7B] shrink-0 mt-0.5" />
+                                  <div className="min-w-0">
+                                    <span className="text-[10px] text-gray-400 uppercase font-bold block leading-tight mb-0.5">
+                                      {vt('boardingLocationLabel')}
+                                    </span>
+                                    <span className="font-bold text-gray-900 break-words">
+                                      {translateLocationFallback(item.pickup_location, voucherLang, 'toBeConfirmedDriver')}
+                                    </span>
                                   </div>
                                 </div>
 
-                                <div className="flex items-center gap-1.5">
-                                  <Users className="w-3.5 h-3.5 text-[#2C7A7B] shrink-0" />
-                                  <div>
-                                    <span className="text-[10px] text-gray-400 uppercase font-bold block leading-none mb-0.5">Passageiros</span>
-                                    <span className="font-bold text-gray-900">{formatPax(item)}</span>
+                                <div className="flex items-start gap-1.5 min-w-0">
+                                  <Users className="w-3.5 h-3.5 text-[#2C7A7B] shrink-0 mt-0.5" />
+                                  <div className="min-w-0">
+                                    <span className="text-[10px] text-gray-400 uppercase font-bold block leading-tight mb-0.5">
+                                      {vt('passengersLabel')}
+                                    </span>
+                                    <span className="font-bold text-gray-900 break-words">{formatVoucherPax(item, voucherLang)}</span>
                                   </div>
                                 </div>
                               </div>
 
                               {distinctDropoff && (
-                                <p className="text-[11px] text-gray-700 bg-white px-2.5 py-1.5 rounded-lg border border-gray-100">
-                                  <strong>Desembarque diferente:</strong> {distinctDropoff}
+                                <p className="text-[11px] text-gray-700 bg-white px-2.5 py-1.5 rounded-lg border border-gray-100 break-words">
+                                  <strong>{vt('differentDropoff')}</strong> {distinctDropoff}
                                 </p>
                               )}
 
                               {item.notes && (
-                                <p className="text-[11px] text-gray-600 bg-white px-2.5 py-1.5 rounded-lg border border-gray-100">
-                                  <strong className="text-gray-700">Observação:</strong> {item.notes}
+                                <p className="text-[11px] text-gray-600 bg-white px-2.5 py-1.5 rounded-lg border border-gray-100 break-words">
+                                  <strong className="text-gray-700">{vt('observationLabel')}</strong> {item.notes}
                                 </p>
                               )}
                             </div>
@@ -1168,8 +1288,8 @@ export default function VoucherPage() {
             })()}
 
             {booking.notes && (
-              <div className="mt-2 text-xs text-gray-600 bg-gray-50 p-2.5 rounded-lg border border-gray-100">
-                <strong className="text-gray-700">Observações adicionais da reserva:</strong> {booking.notes}
+              <div className="mt-2 text-xs text-gray-600 bg-gray-50 p-2.5 rounded-lg border border-gray-100 break-words">
+                <strong className="text-gray-700">{vt('bookingNotesLabel')}</strong> {booking.notes}
               </div>
             )}
           </div>
@@ -1177,38 +1297,57 @@ export default function VoucherPage() {
           {/* Section 3: Financial Summary */}
           <div className="border border-gray-200 rounded-xl p-3 sm:p-3.5 bg-slate-50/70">
             <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
-              <CreditCard className="w-3.5 h-3.5 text-[#2C7A7B]" />
-              Resumo Financeiro da Reserva
+              <CreditCard className="w-3.5 h-3.5 text-[#2C7A7B] shrink-0" />
+              <span>{vt('financialSectionTitle')}</span>
             </h3>
 
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-3 text-center">
-              <div className="bg-white p-2 sm:p-2.5 rounded-lg border border-gray-200">
-                <span className="text-[9px] sm:text-[10px] text-gray-400 font-bold uppercase block">Valor Total</span>
-                <span className="text-base sm:text-xl font-black text-gray-900">{formatPrice(financial?.amountTotal ?? booking.amount_total)}</span>
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-3 text-center">
+              <div className="bg-white p-2 sm:p-2.5 rounded-lg border border-gray-200 min-w-0 flex flex-col justify-center">
+                <span className="text-[9px] sm:text-[10px] text-gray-400 font-bold uppercase leading-tight block mb-0.5 break-words">
+                  {vt('totalAmountLabel')}
+                </span>
+                <span className="text-sm sm:text-xl font-black text-gray-900 whitespace-nowrap">
+                  {formatPrice(financial?.amountTotal ?? booking.amount_total)}
+                </span>
                 {Number(financial?.discount || 0) > 0 && (
-                  <span className="block text-[9px] sm:text-[10px] text-gray-500 mt-0.5">
-                    Bruto {formatPrice(financial.amountGross)} · Desc. {formatPrice(financial.discount)}
+                  <span className="block text-[9px] sm:text-[10px] text-gray-500 mt-0.5 leading-tight break-words">
+                    {vt('grossAndDiscount', {
+                      gross: formatPrice(financial.amountGross),
+                      discount: formatPrice(financial.discount),
+                    })}
                   </span>
                 )}
               </div>
 
-              <div className="bg-white p-2 sm:p-2.5 rounded-lg border border-emerald-200">
-                <span className="text-[9px] sm:text-[10px] text-emerald-600 font-bold uppercase block">
-                  {isPartialPaid ? `Valor Pago (Sinal ${financial?.paidPercentage}%)` : 'Valor Pago'}
+              <div className="bg-white p-2 sm:p-2.5 rounded-lg border border-emerald-200 min-w-0 flex flex-col justify-center">
+                <span className="text-[9px] sm:text-[10px] text-emerald-600 font-bold uppercase leading-tight block mb-0.5 break-words">
+                  {isPartialPaid
+                    ? vt('amountPaidDepositLabel', { pct: financial?.paidPercentage })
+                    : vt('amountPaidLabel')}
                 </span>
-                <span className="text-base sm:text-xl font-black text-emerald-600">{formatPrice(financial?.amountPaid ?? booking.amount_paid)}</span>
+                <span className="text-sm sm:text-xl font-black text-emerald-600 whitespace-nowrap">
+                  {formatPrice(financial?.amountPaid ?? booking.amount_paid)}
+                </span>
               </div>
 
-              <div className="bg-white p-2 sm:p-2.5 rounded-lg border border-amber-200">
-                <span className="text-[9px] sm:text-[10px] text-amber-700 font-bold uppercase block">Saldo no Embarque</span>
-                <span className="text-base sm:text-xl font-black text-amber-800">{formatPrice(financial?.remainingBalance ?? booking.remaining_balance)}</span>
+              <div className="bg-white p-2 sm:p-2.5 rounded-lg border border-amber-200 min-w-0 flex flex-col justify-center">
+                <span className="text-[9px] sm:text-[10px] text-amber-700 font-bold uppercase leading-tight block mb-0.5 break-words">
+                  {vt('balanceOnBoardingLabel')}
+                </span>
+                <span className="text-sm sm:text-xl font-black text-amber-800 whitespace-nowrap">
+                  {formatPrice(financial?.remainingBalance ?? booking.remaining_balance)}
+                </span>
               </div>
             </div>
 
             {Number(financial?.remainingBalance ?? booking.remaining_balance) > 0 && (
-              <p className="mt-2 text-xs text-amber-900 bg-amber-50 p-2.5 rounded-lg border border-amber-200 flex items-center gap-2 font-medium">
-                <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                O saldo restante de <strong>{formatPrice(financial?.remainingBalance ?? booking.remaining_balance)}</strong> deve ser quitado no momento do embarque diretamente com o motorista (PIX ou Dinheiro).
+              <p className="mt-2 text-xs text-amber-900 bg-amber-50 p-2.5 rounded-lg border border-amber-200 flex items-start sm:items-center gap-2 font-medium leading-snug">
+                <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5 sm:mt-0" />
+                <span>
+                  {vt('remainingBalanceNoticePrefix')}{' '}
+                  <strong>{formatPrice(financial?.remainingBalance ?? booking.remaining_balance)}</strong>{' '}
+                  {vt('remainingBalanceNoticeSuffix')}
+                </span>
               </p>
             )}
           </div>
@@ -1216,26 +1355,34 @@ export default function VoucherPage() {
           {/* Section 4: Boarding Guidelines & Rules */}
           <div className="border border-gray-200 rounded-xl p-3 space-y-1.5">
             <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#2C7A7B]" />
-              Recomendações Importantes de Embarque
+              <ShieldCheck className="w-3.5 h-3.5 text-[#2C7A7B] shrink-0" />
+              <span>{vt('guidelinesSectionTitle')}</span>
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-700 leading-snug">
-              <div className="flex items-start gap-1.5">
-                <span className="text-[#2C7A7B] font-bold">1.</span>
-                <p><strong>Apresentação:</strong> Apresente este voucher (digital ou impresso) ao motorista no embarque.</p>
+              <div className="flex items-start gap-1.5 min-w-0">
+                <span className="text-[#2C7A7B] font-bold shrink-0">1.</span>
+                <p className="min-w-0 break-words">
+                  <strong>{vt('guideline1Title')}</strong> {vt('guideline1Text')}
+                </p>
               </div>
-              <div className="flex items-start gap-1.5">
-                <span className="text-[#2C7A7B] font-bold">2.</span>
-                <p><strong>Pontualidade:</strong> Esteja pronto no ponto indicado com 15 minutos de antecedência.</p>
+              <div className="flex items-start gap-1.5 min-w-0">
+                <span className="text-[#2C7A7B] font-bold shrink-0">2.</span>
+                <p className="min-w-0 break-words">
+                  <strong>{vt('guideline2Title')}</strong> {vt('guideline2Text')}
+                </p>
               </div>
-              <div className="flex items-start gap-1.5">
-                <span className="text-[#2C7A7B] font-bold">3.</span>
-                <p><strong>Taxa de Turismo:</strong> Mantenha a Taxa de Turismo Sustentável de Jericoacoara paga em mãos.</p>
+              <div className="flex items-start gap-1.5 min-w-0">
+                <span className="text-[#2C7A7B] font-bold shrink-0">3.</span>
+                <p className="min-w-0 break-words">
+                  <strong>{vt('guideline3Title')}</strong> {vt('guideline3Text')}
+                </p>
               </div>
-              <div className="flex items-start gap-1.5">
-                <span className="text-[#2C7A7B] font-bold">4.</span>
-                <p><strong>Suporte 24h:</strong> Reagendamentos ou suporte via WhatsApp: <strong>(88) 98846-3182</strong>.</p>
+              <div className="flex items-start gap-1.5 min-w-0">
+                <span className="text-[#2C7A7B] font-bold shrink-0">4.</span>
+                <p className="min-w-0 break-words">
+                  <strong>{vt('guideline4Title')}</strong> {vt('guideline4Text')} <strong>(88) 98846-3182</strong>.
+                </p>
               </div>
             </div>
           </div>
@@ -1243,8 +1390,8 @@ export default function VoucherPage() {
 
         {/* Footer info */}
         <div className="bg-gray-900 text-gray-400 py-3 px-4 text-center text-[10px] space-y-0.5">
-          <p className="font-bold text-white">Jericoacoara Premium | Agência Licenciada & Transportes Credenciados</p>
-          <p>CNPJ & CADASTUR Ativos · Atendimento 24 horas: +55 (88) 98846-3182</p>
+          <p className="font-bold text-white">{vt('footerTitle')}</p>
+          <p>{vt('footerSubtitle')}</p>
         </div>
       </div>
       
@@ -1262,8 +1409,8 @@ export default function VoucherPage() {
 
             <div className="flex flex-col items-center gap-2 mb-6 mt-2">
               <QrCode className="w-8 h-8 text-[#2C7A7B]" />
-              <h2 className="text-lg font-bold text-gray-900">Pagamento via Pix</h2>
-              <p className="text-sm text-gray-500 font-medium">Escaneie o QR Code ou copie a chave abaixo.</p>
+              <h2 className="text-lg font-bold text-gray-900">{vt('pixTitle')}</h2>
+              <p className="text-sm text-gray-500 font-medium">{vt('pixSubtitle')}</p>
             </div>
 
             {pixData ? (
@@ -1277,15 +1424,15 @@ export default function VoucherPage() {
                 ) : (
                   <div className="w-48 h-48 sm:w-56 sm:h-56 bg-gray-100 flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300">
                     <QrCode className="w-8 h-8 text-gray-400 mb-2" />
-                    <p className="text-xs font-semibold text-gray-500">QR Code indisponível</p>
+                    <p className="text-xs font-semibold text-gray-500">{vt('pixUnavailableQr')}</p>
                   </div>
                 )}
 
                 <div className="w-full space-y-2">
-                  <p className="text-xs font-bold text-gray-700 uppercase tracking-wider text-center">Pix Copia e Cola</p>
+                  <p className="text-xs font-bold text-gray-700 uppercase tracking-wider text-center">{vt('pixCopyPasteTitle')}</p>
                   <div className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 flex items-center gap-2">
                     <p className="text-xs text-gray-600 font-mono break-all line-clamp-2 text-left flex-1 select-all">
-                      {pixData.qrCode || 'Código indisponível'}
+                      {pixData.qrCode || vt('pixUnavailableCode')}
                     </p>
                   </div>
                   <button
@@ -1294,12 +1441,12 @@ export default function VoucherPage() {
                     className="w-full mt-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {copied ? <CheckCircle className="w-5 h-5" /> : <Copy className="w-5 h-5" />}
-                    {copied ? 'Código Copiado!' : 'Copiar Código Pix'}
+                    {copied ? vt('pixCopied') : vt('pixCopyBtn')}
                   </button>
                 </div>
               </div>
             ) : (
-              <p className="text-sm text-gray-500 my-8">Os dados do Pix não foram encontrados para esta sessão.</p>
+              <p className="text-sm text-gray-500 my-8">{vt('pixMissingSession')}</p>
             )}
           </div>
         </div>
@@ -1329,10 +1476,10 @@ export default function VoucherPage() {
               </div>
               <div>
                 <h3 className="text-base font-extrabold text-gray-900 leading-tight">
-                  {emailLang === 'en' ? 'Send Official Voucher via Email' : 'Enviar Voucher Oficial por E-mail'}
+                  {vt('emailModalTitle')}
                 </h3>
                 <p className="text-xs text-gray-500 font-medium">
-                  Localizador: <span className="font-mono font-bold text-gray-700">{booking?.code || formattedCode}</span>
+                  {vt('locatorLabel')} <span className="font-mono font-bold text-gray-700">{booking?.code || formattedCode}</span>
                 </p>
               </div>
             </div>
@@ -1340,7 +1487,7 @@ export default function VoucherPage() {
             <form onSubmit={handleSendEmailManual} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                  {emailLang === 'en' ? 'Recipient Email' : 'E-mail do Destinatário'}
+                  {vt('emailRecipientLabel')}
                 </label>
                 <div className="relative">
                   <input
@@ -1354,15 +1501,13 @@ export default function VoucherPage() {
                   />
                 </div>
                 <p className="text-[11px] text-gray-500 mt-1">
-                  {emailLang === 'en'
-                    ? 'The email will be sent with luxury styling and direct Concierge links.'
-                    : 'O e-mail será emitido com o design oficial de luxo e botões diretos de voucher e concierge.'}
+                  {vt('emailRecipientHelp')}
                 </p>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                  {emailLang === 'en' ? 'Email Language' : 'Idioma do E-mail'}
+                  {vt('emailLangLabel')}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -1420,7 +1565,7 @@ export default function VoucherPage() {
                   disabled={sendingEmail}
                   className="px-4 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  {emailLang === 'en' ? 'Cancel' : 'Cancelar'}
+                  {vt('cancel')}
                 </button>
 
                 <button
@@ -1429,7 +1574,7 @@ export default function VoucherPage() {
                   className="inline-flex items-center gap-2 bg-[#2C7A7B] hover:bg-[#235f60] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {sendingEmail ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
-                  <span>{sendingEmail ? (emailLang === 'en' ? 'Sending...' : 'Enviando...') : (emailLang === 'en' ? 'Send Email' : 'Confirmar e Enviar')}</span>
+                  <span>{sendingEmail ? vt('sending') : vt('confirmAndSend')}</span>
                 </button>
               </div>
             </form>
