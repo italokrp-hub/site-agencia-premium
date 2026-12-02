@@ -339,11 +339,11 @@ const TransferJijocaJeri = () => {
               <ul className="text-sm text-gray-600 space-y-2 mt-2">
                 <li className="flex items-start gap-2">
                   <Check className="text-emerald-500 shrink-0 mt-0.5" />
-                  <span>Taxa cobrada pelo município de Jijoca (R$ 41,50 por até 10 dias de estadia).</span>
+                  <span>Taxa cobrada pela Prefeitura de Jijoca (R$ 41,50 até 10 dias; isenção até 12 anos, 60+, PCD com laudo, moradores, trabalhadores e proprietários).</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="text-emerald-500 shrink-0 mt-0.5" />
-                  <span>Recomendamos efetuar o pagamento online antes de chegar em Jijoca.</span>
+                  <span>Pagamento ou emissão da isenção com comprovação no site oficial da prefeitura ou postos fiscais.</span>
                 </li>
               </ul>
             </div>

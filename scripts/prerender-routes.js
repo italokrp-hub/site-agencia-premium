@@ -228,6 +228,18 @@ const ROUTES = [
               <p class="font-bold text-gray-900">A agência é credenciada pelo Ministério do Turismo?</p>
               <p>Sim! Somos credenciados pelo CADASTUR sob o CNPJ 51.790.615/0001-08, oferecendo total conformidade legal, seguro passageiro e atendimento 24h.</p>
             </div>
+            <div>
+              <p class="font-bold text-gray-900">Crianças e bebês podem viajar no colo no transporte?</p>
+              <p>Não. Em cumprimento às normas do CONTRAN/CTB e órgãos fiscalizadores, é estritamente proibido o transporte de crianças ou bebês no colo. Toda criança, independentemente da idade, ocupa um assento individual no veículo com dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação), disponibilizado mediante solicitação prévia no ato da reserva.</p>
+            </div>
+            <div>
+              <p class="font-bold text-gray-900">Como funcionam as isenções nos Beach Clubs e atrativos?</p>
+              <p>As isenções aplicam-se exclusivamente aos ingressos de entrada em atrativos específicos (e não ao transporte): Lagun Beach e Buraco Azul (Caiçara - Cruz/CE) isentam crianças (geralmente até 10 anos), idosos 60+ e PCD mediante comprovação. Já o Alchymist Beach Club (Lagoa do Paraíso) NÃO possui isenção de entrada e cobra ingresso conforme tabela própria.</p>
+            </div>
+            <div>
+              <p class="font-bold text-gray-900">Qual o valor e quem tem direito à isenção da Taxa de Turismo Sustentável (TTS)?</p>
+              <p>O valor padrão da TTS de Jericoacoara é R$ 41,50 por pessoa (até 10 dias). Têm direito à isenção pela lei municipal de Jijoca: crianças com até 12 anos, idosos com mais de 60 anos, PCD (mediante laudo médico), moradores de Jijoca e familiares diretos, trabalhadores/prestadores de serviço com vínculo comprovado e proprietários de imóveis ou estabelecimentos na vila, mediante documento oficial com foto/comprovante no site oficial da Prefeitura de Jijoca ou nos postos fiscais.</p>
+            </div>
           </div>
           <div class="mt-6 text-center">
             <a href="/faq" class="inline-block text-xs font-bold text-emerald-800 underline">Acessar Central Completa de Dúvidas (FAQ) →</a>
@@ -284,6 +296,30 @@ const ROUTES = [
               '@type': 'Answer',
               text: 'O Aeroporto Regional de Jericoacoara (JJD), em Cruz, fica a apenas 40 minutos da Vila de Jericoacoara. Caso opte por voar para Fortaleza (FOR), o trajeto leva cerca de 4h30 a 5h em transfer 4x4 privativo.'
             }
+          },
+          {
+            '@type': 'Question',
+            name: 'Crianças podem viajar no colo nos transfers e passeios?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Não. Em cumprimento às normas do CONTRAN/CTB e órgãos fiscalizadores, é estritamente proibido o transporte de crianças ou bebês no colo. Toda criança, independentemente da idade, ocupa um assento individual no veículo com dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação), disponibilizado mediante solicitação prévia no ato da reserva.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'Qual o valor da Taxa de Turismo Sustentável (TTS) e quem tem isenção?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'A TTS custa R$ 41,50 por pessoa (até 10 dias de permanência). Pela legislação municipal de Jijoca de Jericoacoara, são isentos: crianças até 12 anos, idosos acima de 60 anos, PCD (mediante laudo médico), moradores de Jijoca e familiares diretos, trabalhadores com vínculo comprovado e proprietários de imóveis/estabelecimentos na vila. Exige documento oficial com foto/comprovante pelo site oficial da Prefeitura de Jijoca ou postos fiscais.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'Como funcionam as isenções nos Beach Clubs (Lagun Beach, Buraco Azul e Alchymist)?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'As isenções aplicam-se exclusivamente aos ingressos de entrada em atrativos específicos, nunca ao transporte: Lagun Beach e Buraco Azul (Caiçara - Cruz/CE) isentam crianças (geralmente até 10 anos), idosos 60+ e PCD com comprovação. O Alchymist Beach Club (Lagoa do Paraíso) NÃO possui isenção de entrada e cobra ingresso segundo tabela própria.'
+            }
           }
         ]
       }
@@ -337,6 +373,13 @@ const ROUTES = [
             <li><strong>Dia 5:</strong> Caminhada matinal até a Pedra Furada na maré baixa e tarde de kitesurf ou descanso na Praia do Preá (<a href="/transfer-prea-jericoacoara" class="text-emerald-700 underline font-semibold">transfer Preá</a>).</li>
             <li><strong>Dias 6 e 7:</strong> Dia livre para beach clubs exclusivos (Alchymist), passeios de helicóptero e compras no centrinho da vila.</li>
           </ul>
+        </section>
+
+        <section class="mb-10 bg-gray-50 border rounded-2xl p-6 text-sm text-gray-700 space-y-3">
+          <h2 class="text-xl font-bold text-gray-900">Regras Oficiais: Transporte Infantil, Isenções e Taxa TTS</h2>
+          <p><strong>Transporte de Crianças e Dispositivos de Retenção (CONTRAN/CTB):</strong> É estritamente proibido o transporte de crianças ou bebês no colo. Toda criança, independentemente da idade, ocupa assento individual com dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação) mediante solicitação prévia.</p>
+          <p><strong>Isenções em Beach Clubs e Atrativos (Exclusivo para Ingressos):</strong> No <strong>Lagun Beach</strong> e <strong>Buraco Azul</strong> (Caiçara - Cruz/CE), há isenção de entrada para crianças (geralmente até 10 anos), idosos acima de 60 anos e PCD mediante comprovação. O <strong>Alchymist Beach Club</strong> NÃO possui isenção de entrada.</p>
+          <p><strong>Taxa de Turismo Sustentável (TTS - Jericoacoara):</strong> Valor padrão de <strong>R$ 41,50 por pessoa</strong> (válido por até 10 dias). Isenção legal municipal para crianças até 12 anos, idosos acima de 60 anos, PCD (com laudo médico), moradores de Jijoca e familiares diretos, trabalhadores locais com vínculo comprovado e proprietários de imóveis/estabelecimentos na vila. Pagamento ou pedido de isenção com documento oficial com foto e comprovantes via site oficial da Prefeitura de Jijoca ou postos fiscais.</p>
         </section>
 
         <section class="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center">
@@ -446,6 +489,13 @@ const ROUTES = [
           </article>
         </div>
 
+        <section class="mb-10 bg-gray-50 border rounded-2xl p-6 text-sm text-gray-700 space-y-3">
+          <h2 class="text-xl font-bold text-gray-900">Normas de Transporte Infantil, Isenções e Taxa TTS</h2>
+          <p><strong>Transporte Infantil (CONTRAN/CTB):</strong> É estritamente proibido o transporte de crianças ou bebês no colo. Toda criança ocupa assento individual com dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação) sob solicitação prévia na reserva.</p>
+          <p><strong>Isenções em Atrativos (Apenas Entrada):</strong> Lagun Beach e Buraco Azul (Caiçara - Cruz/CE) isentam entrada de crianças (geralmente até 10 anos), idosos 60+ e PCD com comprovação. O Alchymist Beach Club (Lagoa do Paraíso) NÃO possui isenção de entrada.</p>
+          <p><strong>Taxa de Turismo Sustentável (TTS):</strong> R$ 41,50 por pessoa (até 10 dias). Isenção municipal para crianças até 12 anos, idosos 60+, PCD (com laudo médico), moradores de Jijoca e familiares, trabalhadores locais e proprietários na vila, emitida com comprovação no site oficial da Prefeitura de Jijoca ou postos fiscais.</p>
+        </section>
+
         <section class="border-t pt-8">
           <h2 class="text-xl font-bold text-gray-900 mb-4">Precisa de Transporte até Jericoacoara?</h2>
           <p class="text-sm text-gray-700 mb-4">Conheça nossos serviços de transfers oficiais:</p>
@@ -511,6 +561,22 @@ const ROUTES = [
             acceptedAnswer: {
               '@type': 'Answer',
               text: 'O roteiro inclui paradas na Árvore da Preguiça, Praia do Preá, Buraco Azul ou Lagun Beach, Lagoa Azul / Lagoa do Amâncio e almoço na Lagoa do Paraíso com redes na água.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'Como funcionam as isenções no Lagun Beach, Buraco Azul e Alchymist?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'As isenções aplicam-se exclusivamente aos ingressos de entrada (não ao transporte): Lagun Beach e Buraco Azul (Caiçara - Cruz/CE) concedem isenção para crianças (geralmente até 10 anos), idosos acima de 60 anos e PCD mediante comprovação. Já o Alchymist Beach Club (Lagoa do Paraíso) NÃO possui isenção de entrada e cobra ingresso conforme tabela própria.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'Crianças e bebês podem viajar no colo no Passeio Lado Leste?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Não. Pelas normas do CONTRAN/CTB e órgãos fiscalizadores, é estritamente proibido o transporte de crianças ou bebês no colo. Toda criança ocupa assento individual com dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação) mediante solicitação prévia no ato da reserva.'
             }
           }
         ]
@@ -583,6 +649,13 @@ const ROUTES = [
           </ol>
         </section>
 
+        <section class="mb-10 bg-white border rounded-2xl p-6 text-sm text-gray-700 space-y-3">
+          <h2 class="font-bold text-gray-900 text-lg">Transporte Infantil, Isenções em Beach Clubs e Taxa TTS</h2>
+          <p><strong>Transporte de Crianças (CONTRAN/CTB):</strong> É estritamente proibido transportar crianças ou bebês no colo. Toda criança ocupa assento individual e utiliza dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação) mediante solicitação prévia.</p>
+          <p><strong>Isenções de Entrada nos Atrativos (Não se aplicam ao transporte):</strong> No <strong>Lagun Beach</strong> e <strong>Buraco Azul</strong> (Caiçara - Cruz/CE), crianças (geralmente até 10 anos), idosos acima de 60 anos e PCD têm isenção na entrada mediante comprovação. O <strong>Alchymist Beach Club</strong> (Lagoa do Paraíso) NÃO possui isenção de entrada e cobra ingresso próprio.</p>
+          <p><strong>Taxa de Turismo Sustentável (TTS):</strong> R$ 41,50 por pessoa (até 10 dias). Isenção para crianças até 12 anos, idosos acima de 60 anos, PCD (com laudo médico), moradores de Jijoca e familiares diretos, trabalhadores locais e proprietários na vila, emitida no site oficial da Prefeitura de Jijoca ou postos fiscais.</p>
+        </section>
+
         <!-- CTA & FAQ -->
         <section class="bg-gray-50 border rounded-2xl p-6 text-center mb-8">
           <h2 class="text-lg font-bold text-gray-900 mb-2">Reserve o Passeio Lado Leste</h2>
@@ -651,6 +724,14 @@ const ROUTES = [
               '@type': 'Answer',
               text: 'O valor é de R$ 80,00 por pessoa na Jardineira compartilhada, ou a partir de R$ 500,00 por veículo no Buggy privativo (até 4 passageiros).'
             }
+          },
+          {
+            '@type': 'Question',
+            name: 'Crianças e bebês podem viajar no colo durante o Passeio Lado Oeste?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Não. Em cumprimento às normas do CONTRAN/CTB e órgãos fiscalizadores, é estritamente proibido o transporte de crianças ou bebês no colo. Toda criança ocupa assento individual no veículo com dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação), disponibilizado sob solicitação prévia.'
+            }
           }
         ]
       }
@@ -708,6 +789,12 @@ const ROUTES = [
               <p class="text-xs text-gray-500">Conforto absoluto para famílias e grupos exigentes.</p>
             </div>
           </div>
+        </section>
+
+        <section class="mb-10 bg-white border rounded-2xl p-6 text-sm text-gray-700 space-y-3">
+          <h2 class="font-bold text-gray-900 text-lg">Segurança Infantil e Taxa de Turismo Sustentável (TTS)</h2>
+          <p><strong>Transporte de Crianças (CONTRAN/CTB):</strong> É estritamente proibido o transporte de crianças ou bebês no colo. Toda criança, independentemente da idade, ocupa assento individual no veículo com dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação) mediante solicitação prévia na reserva.</p>
+          <p><strong>Taxa de Turismo Sustentável (TTS):</strong> R$ 41,50 por pessoa (até 10 dias na Vila de Jericoacoara). Isenção legal para crianças até 12 anos, idosos acima de 60 anos, PCD (com laudo médico), moradores de Jijoca e familiares diretos, trabalhadores locais e proprietários de imóveis/estabelecimentos, mediante comprovação no site oficial da Prefeitura de Jijoca ou postos fiscais.</p>
         </section>
 
         <section class="bg-gray-50 border rounded-2xl p-6 text-center mb-8">
@@ -802,6 +889,12 @@ const ROUTES = [
           </div>
         </section>
 
+        <section class="mb-10 bg-white border rounded-2xl p-6 text-sm text-gray-700 space-y-3">
+          <h2 class="font-bold text-gray-900 text-lg">Segurança no Transporte Infantil (CONTRAN/CTB) e Taxa TTS</h2>
+          <p><strong>Transporte de Crianças e Dispositivos de Retenção:</strong> É estritamente proibido o transporte de crianças ou bebês no colo. Toda criança, independentemente da idade, ocupa assento individual e utiliza o dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação), disponibilizado sob solicitação prévia.</p>
+          <p><strong>Taxa de Turismo Sustentável (TTS):</strong> R$ 41,50 por pessoa (até 10 dias). Isenção legal municipal para crianças até 12 anos, idosos acima de 60 anos, PCD (mediante laudo médico), moradores de Jijoca e familiares diretos, trabalhadores locais e proprietários na vila, emitida no site oficial da Prefeitura de Jijoca ou postos fiscais.</p>
+        </section>
+
         <section class="bg-gray-50 border rounded-2xl p-6 text-center mb-8">
           <h2 class="text-lg font-bold text-gray-900 mb-2">Garanta seu Veículo com Antecedência</h2>
           <p class="text-xs text-gray-600 mb-4">Durante a alta temporada os veículos privativos esgotam rápido. Reserve agora com 5% de desconto no PIX.</p>
@@ -866,6 +959,22 @@ const ROUTES = [
             acceptedAnswer: {
               '@type': 'Answer',
               text: 'O transfer compartilhado regular custa R$ 175,00 por pessoa (ida) ou R$ 340,00 por pessoa (ida e volta). O transfer privativo em Hilux 4x4 (até 4 passageiros) custa R$ 900,00 por veículo (ida) ou R$ 1.800,00 por veículo (ida e volta).'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'Crianças podem viajar no colo no transfer de Fortaleza para Jericoacoara?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Não. Em cumprimento às normas do CONTRAN/CTB e órgãos fiscalizadores, é estritamente proibido o transporte de crianças ou bebês no colo. Toda criança, independentemente da idade, ocupa assento individual no veículo e utiliza dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação), disponibilizado sob solicitação prévia.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'Qual o valor e quem tem isenção da Taxa de Turismo Sustentável (TTS)?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'O valor padrão é R$ 41,50 por pessoa (até 10 dias). Têm direito à isenção legal em Jijoca de Jericoacoara: crianças até 12 anos, idosos acima de 60 anos, PCD (com laudo médico), moradores de Jijoca e familiares diretos, trabalhadores com vínculo comprovado e proprietários de imóveis/estabelecimentos na vila. Obrigatório documento com foto/comprovante pelo site oficial da Prefeitura de Jijoca ou postos fiscais.'
             }
           }
         ]
@@ -935,9 +1044,9 @@ const ROUTES = [
         <section class="bg-white border rounded-2xl p-6 mb-8 text-sm text-gray-700 space-y-3">
           <h2 class="font-bold text-gray-900 text-base">Regras Transparentes de Operação</h2>
           <p><strong>Bagagem:</strong> No privativo, até 2 malas despachadas (23kg) + 1 de mão por passageiro. No compartilhado, 1 mala média de até 23kg + 1 mochila de mão por passageiro.</p>
-          <p><strong>Transporte de Crianças:</strong> Em cumprimento às normas do CONTRAN/CTB, é estritamente proibido o transporte de crianças no colo. Toda criança ocupa assento individual no veículo com dispositivo de retenção regulamentado (bebê conforto/cadeirinha disponibilizados sob solicitação prévia).</p>
+          <p><strong>Transporte de Crianças:</strong> Em cumprimento às normas do CONTRAN/CTB e órgãos fiscalizadores, é estritamente proibido o transporte de crianças ou bebês no colo. Toda criança, independentemente da idade, ocupa assento individual no veículo e deve utilizar o dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação), disponibilizado mediante solicitação prévia no ato da reserva.</p>
           <p><strong>Atrasos de Voo:</strong> Monitoramos seu voo com tolerância gratuita de até 1 hora de espera no aeroporto sem custo extra.</p>
-          <p><strong>Taxa de Turismo (TTS):</strong> Tributo da Prefeitura de Jijoca (R$ 41,50 para até 10 dias). Isenção para menores de 12 anos, maiores de 60 anos, PCD e moradores. Não inclusa no transfer e deve ser quitada no site da prefeitura.</p>
+          <p><strong>Taxa de Turismo Sustentável (TTS):</strong> Valor padrão de R$ 41,50 por pessoa (válido por até 10 dias). Têm direito à isenção pela lei municipal de Jijoca de Jericoacoara: crianças com até 12 anos, idosos com mais de 60 anos, PCD (mediante laudo médico), moradores de Jijoca e familiares diretos, trabalhadores/prestadores de serviço com vínculo comprovado e proprietários de imóveis ou estabelecimentos na vila. Obrigatória a apresentação de documento oficial com foto/comprovante no site oficial da Prefeitura de Jijoca ou postos fiscais.</p>
         </section>
 
         <section class="bg-gray-50 border rounded-2xl p-6 text-center mb-8">
@@ -1009,6 +1118,22 @@ const ROUTES = [
               '@type': 'Answer',
               text: 'O transfer compartilhado custa R$ 100,00 por pessoa (ida) ou R$ 200,00 por pessoa (ida e volta). O transfer privativo em Hilux 4x4 (até 4 passageiros) custa R$ 275,00 por veículo (ida) ou R$ 550,00 por veículo (ida e volta).'
             }
+          },
+          {
+            '@type': 'Question',
+            name: 'Crianças podem viajar no colo no transfer do Aeroporto de Jericoacoara?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Não. Pelas normas do CONTRAN/CTB e órgãos fiscalizadores, é estritamente proibido transportar crianças ou bebês no colo. Toda criança ocupa assento individual e utiliza dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação), disponível mediante solicitação prévia.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'Qual o valor e quem tem direito à isenção da Taxa de Turismo Sustentável (TTS)?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'O valor padrão da TTS é R$ 41,50 por pessoa (até 10 dias). Têm isenção legal em Jijoca de Jericoacoara: crianças até 12 anos, idosos acima de 60 anos, PCD (com laudo médico), moradores e familiares diretos, trabalhadores locais e proprietários na vila, emitida mediante comprovação no site oficial da Prefeitura de Jijoca ou postos fiscais.'
+            }
           }
         ]
       }
@@ -1063,6 +1188,12 @@ const ROUTES = [
               <p class="text-xs text-gray-500">Conforto executivo para grupos e famílias com bagagem extra.</p>
             </div>
           </div>
+        </section>
+
+        <section class="bg-white border rounded-2xl p-6 mb-8 text-sm text-gray-700 space-y-3">
+          <h2 class="font-bold text-gray-900 text-base">Normas de Transporte Infantil e Taxa de Turismo (TTS)</h2>
+          <p><strong>Transporte de Crianças (CONTRAN/CTB):</strong> É estritamente proibido o transporte de crianças ou bebês no colo. Toda criança, independentemente da idade, ocupa assento individual e utiliza dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação) sob solicitação prévia.</p>
+          <p><strong>Taxa de Turismo Sustentável (TTS):</strong> R$ 41,50 por pessoa (até 10 dias). Isenção legal municipal para crianças até 12 anos, idosos acima de 60 anos, PCD (mediante laudo médico), moradores de Jijoca e familiares diretos, trabalhadores locais e proprietários na vila, emitida no site oficial da Prefeitura de Jijoca ou postos fiscais.</p>
         </section>
 
         <section class="bg-gray-50 border rounded-2xl p-6 text-center mb-8">
@@ -1134,6 +1265,22 @@ const ROUTES = [
               '@type': 'Answer',
               text: 'O valor compartilhado em Jardineira 4x4 é de R$ 60,00 por pessoa (ida) ou R$ 120,00 por pessoa (ida e volta). O veículo privativo para até 10 pessoas custa R$ 250,00 por veículo (ida) ou R$ 500,00 por veículo (ida e volta).'
             }
+          },
+          {
+            '@type': 'Question',
+            name: 'Crianças e bebês podem ir no colo na travessia Jijoca ↔ Jeri?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Não. Em cumprimento às normas do CONTRAN/CTB e órgãos fiscalizadores, é estritamente proibido transportar crianças ou bebês no colo. Toda criança ocupa assento individual com dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação) mediante solicitação prévia.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'Qual o valor e quem é isento da Taxa de Turismo Sustentável (TTS)?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'A TTS custa R$ 41,50 por pessoa (até 10 dias). São isentos por lei municipal de Jijoca: crianças até 12 anos, idosos acima de 60 anos, PCD (com laudo médico), moradores de Jijoca e familiares diretos, trabalhadores locais e proprietários na vila. Emita ou solicite isenção com comprovação no site oficial da Prefeitura de Jijoca ou postos fiscais.'
+            }
           }
         ]
       }
@@ -1180,6 +1327,12 @@ const ROUTES = [
             </div>
           </div>
           <p class="text-xs text-gray-500 mt-2">* Saídas noturnas entre 18h e 06h têm taxa adicional de R$ 20,00.</p>
+        </section>
+
+        <section class="bg-white border rounded-2xl p-6 mb-8 text-sm text-gray-700 space-y-3">
+          <h2 class="font-bold text-gray-900 text-base">Segurança Infantil (CONTRAN/CTB) e Taxa de Turismo (TTS)</h2>
+          <p><strong>Transporte de Crianças:</strong> É estritamente proibido o transporte de crianças ou bebês no colo. Toda criança, independentemente da idade, ocupa assento individual e utiliza dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação) sob solicitação prévia.</p>
+          <p><strong>Taxa de Turismo Sustentável (TTS):</strong> R$ 41,50 por pessoa (até 10 dias). Isenção legal municipal para crianças até 12 anos, idosos acima de 60 anos, PCD (mediante laudo médico), moradores de Jijoca e familiares diretos, trabalhadores locais e proprietários na vila, emitida com documento com foto/comprovante no site oficial da Prefeitura de Jijoca ou postos fiscais.</p>
         </section>
 
         <section class="bg-gray-50 border rounded-2xl p-6 text-center mb-8">
@@ -1245,6 +1398,22 @@ const ROUTES = [
               '@type': 'Answer',
               text: 'Sim! Nossos veículos privativos têm amplo espaço e suportes adequados para o transporte seguro de pranchas de kitesurf, wingfoil e bagagens volumosas.'
             }
+          },
+          {
+            '@type': 'Question',
+            name: 'Crianças podem viajar no colo no transfer Preá ↔ Jeri?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Não. Pelas normas do CONTRAN/CTB e órgãos fiscalizadores, é estritamente proibido transportar crianças ou bebês no colo. Toda criança ocupa assento individual com dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação) mediante solicitação prévia.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'A Taxa de Turismo Sustentável (TTS) é cobrada entre Preá e Jericoacoara?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Ao ingressar na Vila de Jericoacoara (município de Jijoca), exige-se a TTS de R$ 41,50 por pessoa (até 10 dias). São isentos por lei municipal: crianças até 12 anos, idosos acima de 60 anos, PCD (com laudo médico), moradores de Jijoca e familiares diretos, trabalhadores locais e proprietários na vila, emitida no site oficial da Prefeitura de Jijoca ou postos fiscais.'
+            }
           }
         ]
       }
@@ -1281,6 +1450,12 @@ const ROUTES = [
             <p class="text-xs text-gray-500 mb-2">Ida e Volta: <strong>R$ 500,00 por veículo</strong></p>
             <p class="text-xs text-gray-500">Desconto de 5% no PIX. Motoristas credenciados experientes nas marés.</p>
           </div>
+        </section>
+
+        <section class="bg-white border rounded-2xl p-6 mb-8 text-sm text-gray-700 space-y-3">
+          <h2 class="font-bold text-gray-900 text-base">Segurança Infantil (CONTRAN/CTB) e Taxa de Turismo (TTS)</h2>
+          <p><strong>Transporte de Crianças:</strong> É estritamente proibido o transporte de crianças ou bebês no colo. Toda criança, independentemente da idade, ocupa assento individual e utiliza dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação) sob solicitação prévia.</p>
+          <p><strong>Taxa de Turismo Sustentável (TTS):</strong> Exigida ao entrar na Vila de Jericoacoara (R$ 41,50 por pessoa até 10 dias). Isenção legal para crianças até 12 anos, idosos acima de 60 anos, PCD (com laudo médico), moradores de Jijoca e familiares diretos, trabalhadores locais e proprietários na vila, emitida no site oficial da Prefeitura de Jijoca ou postos fiscais.</p>
         </section>
 
         <section class="bg-gray-50 border rounded-2xl p-6 text-center mb-8">

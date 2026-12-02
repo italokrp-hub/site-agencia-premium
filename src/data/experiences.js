@@ -201,4 +201,16 @@ export const faqItems = [
     question: 'O passeio de Helicóptero pode ser reservado online?',
     answer: 'O passeio de Helicóptero e o de UTV são experiências premium que devem ser consultadas diretamente via WhatsApp para verificar disponibilidade e condições especiais com o melhor preço.',
   },
+  {
+    question: 'Crianças e bebês podem viajar no colo no transporte?',
+    answer: 'Não. Em cumprimento às normas do CONTRAN/CTB e órgãos fiscalizadores, é estritamente proibido o transporte de crianças ou bebês no colo. Toda criança, independentemente da idade, ocupa um assento individual no veículo e deve utilizar o dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação), disponibilizado mediante solicitação prévia no ato da reserva.',
+  },
+  {
+    question: 'Como funcionam as isenções nos Beach Clubs e atrativos (Lagun Beach, Buraco Azul e Alchymist)?',
+    answer: 'As isenções aplicam-se exclusivamente aos ingressos de entrada em atrativos específicos (não ao transporte): Lagun Beach e Buraco Azul (Caiçara - Cruz/CE) oferecem isenção de entrada para crianças (geralmente até 10 anos), idosos acima de 60 anos e PCD, mediante comprovação. Já o Alchymist Beach Club (Lagoa do Paraíso) NÃO possui isenção de entrada e cobra ingresso conforme tabela própria.',
+  },
+  {
+    question: 'Qual o valor da Taxa de Turismo Sustentável (TTS) e quem tem direito à isenção?',
+    answer: 'O valor padrão da TTS da Vila de Jericoacoara é de R$ 41,50 por pessoa (válido por até 10 dias). Têm direito à isenção pela legislação municipal de Jijoca: crianças até 12 anos, idosos acima de 60 anos, PCD (com laudo médico), moradores de Jijoca e familiares diretos, trabalhadores/prestadores de serviço com vínculo comprovado e proprietários de imóveis/estabelecimentos na vila. O pagamento ou solicitação de isenção (com documento oficial com foto e comprovantes) deve ser feito no site oficial da Prefeitura de Jijoca ou nos postos fiscais de entrada.',
+  },
 ];

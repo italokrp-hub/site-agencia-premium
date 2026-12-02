@@ -340,11 +340,11 @@ const TransferFortalezaJeri = () => {
               <ul className="text-sm text-gray-600 space-y-2 mt-2">
                 <li className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                  <span>Tributo municipal obrigatório cobrado pela Prefeitura de Jijoca (R$ 41,50 até 10 dias).</span>
+                  <span>Tributo municipal obrigatório da Prefeitura de Jijoca (R$ 41,50 até 10 dias por pagante).</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                  <span>Não inclusa no transfer; orientamos a emissão prévia pelo site oficial da prefeitura.</span>
+                  <span>Isenções legais (até 12 anos, 60+, PCD com laudo, moradores, trabalhadores e proprietários) emitidas no site oficial da prefeitura ou postos fiscais.</span>
                 </li>
               </ul>
             </div>

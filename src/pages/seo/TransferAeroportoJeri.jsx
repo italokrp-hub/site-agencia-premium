@@ -339,11 +339,11 @@ const TransferAeroportoJeri = () => {
               <ul className="text-sm text-gray-600 space-y-2 mt-2">
                 <li className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                  <span>Tributo municipal da Prefeitura de Jijoca (R$ 41,50 por visitante até 10 dias).</span>
+                  <span>Tributo da Prefeitura de Jijoca (R$ 41,50 até 10 dias; isenção até 12 anos, 60+, PCD com laudo, moradores, trabalhadores e proprietários).</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                  <span>Não inclusa no valor do transfer; deve ser quitada no site oficial da prefeitura.</span>
+                  <span>Não inclusa no transfer; pagamento ou isenção via site oficial da prefeitura ou postos fiscais.</span>
                 </li>
               </ul>
             </div>

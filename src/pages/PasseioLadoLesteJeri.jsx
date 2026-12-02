@@ -61,7 +61,7 @@ const PasseioLadoLesteJeri = () => {
     },
     {
       q: "Crianças podem fazer o Passeio Lado Leste?",
-      a: "Sim! O Lado Leste é o passeio mais recomendado para famílias e crianças, pois as águas das lagoas são calmas, mornas, doces e sem ondas. Em cumprimento estrito às normas do CONTRAN/CTB, é proibido o transporte de crianças no colo: toda criança ocupa assento individual no veículo e utiliza dispositivo de retenção regulamentado. Para transfers privativos e SW4, disponibilizamos bebê conforto e cadeirinha sob pedido prévio."
+      a: "Sim! O Lado Leste é o passeio mais recomendado para famílias e crianças, pois as águas das lagoas são calmas, mornas, doces e sem ondas. Em cumprimento estrito às normas do CONTRAN/CTB e órgãos fiscalizadores, é proibido o transporte de crianças ou bebês no colo: toda criança, independentemente da idade, ocupa assento individual no veículo e deve utilizar dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação), disponibilizado mediante solicitação prévia no ato da reserva."
     },
     {
       q: "O que devo levar no passeio?",
@@ -553,7 +553,7 @@ const PasseioLadoLesteJeri = () => {
                 </li>
                 <li className="flex items-start gap-3">
                   <span className="text-gray-400 font-bold shrink-0">—</span>
-                  <span>Taxa de Turismo Sustentável (TTS) da Vila de Jericoacoara (R$ 41,50 até 10 dias — isenção municipal para menores de 12 anos, idosos 60+, PCD e moradores).</span>
+                  <span>Taxa de Turismo Sustentável (TTS) da Vila de Jericoacoara (R$ 41,50 até 10 dias — isenção legal para crianças até 12 anos, idosos 60+, PCD com laudo médico, moradores de Jijoca, trabalhadores locais e proprietários de imóveis, mediante comprovação no site oficial da Prefeitura de Jijoca ou postos fiscais).</span>
                 </li>
               </ul>
             </div>

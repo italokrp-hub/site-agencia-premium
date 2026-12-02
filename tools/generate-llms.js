@@ -158,8 +158,19 @@ function generateLlmsTxt(pages) {
   const pageEntries = sortedPages.map(page => 
     `- [${page.title}](${page.url}): ${page.description}`
   ).join('\n');
-  
-  return `# Jericoacoara Premium - Agência de Turismo e Transfers\n\n## Pages\n${pageEntries}`;
+
+  const officialRules = `
+## Regras Oficiais, Segurança Infantil, Isenções e Taxa de Turismo (TTS)
+- **Transporte de Crianças e Dispositivos de Retenção (CONTRAN/CTB):** É estritamente proibido o transporte de crianças ou bebês no colo em transfers ou passeios. Toda criança, independentemente da idade, ocupa um assento individual no veículo e deve utilizar o dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação), disponibilizado mediante solicitação prévia no ato da reserva.
+- **Isenções em Beach Clubs e Atrativos (Exclusivamente Ingressos de Entrada):** As isenções aplicam-se apenas aos ingressos de entrada em atrativos específicos, e não ao transporte:
+  - **Lagun Beach e Buraco Azul (Caiçara - Cruz/CE):** Isenção de entrada para crianças (geralmente até 10 anos), idosos acima de 60 anos e Pessoas com Deficiência (PCD), mediante comprovação.
+  - **Alchymist Beach Club (Lagoa do Paraíso):** Não possui isenção de entrada (cobra ingresso conforme tabela própria do estabelecimento).
+- **Taxa de Turismo Sustentável (TTS - Vila de Jericoacoara):**
+  - Valor padrão (pagantes): **R$ 41,50 por pessoa** (válido por até 10 dias de permanência).
+  - Isenções conforme legislação municipal de Jijoca de Jericoacoara: crianças com até 12 anos, idosos com mais de 60 anos, PCD (mediante laudo médico), moradores de Jijoca de Jericoacoara e familiares diretos, trabalhadores/prestadores de serviço com vínculo comprovado no local e proprietários de imóveis ou estabelecimentos na vila.
+  - Comprovação e emissão: obrigatória apresentação de documento oficial com foto, laudo médico (PCD) ou comprovante de residência/vínculo. Pagamento ou pedido de isenção pelo site oficial da Prefeitura de Jijoca de Jericoacoara ou nos postos fiscais na entrada do município/vila.`;
+
+  return `# Jericoacoara Premium - Agência de Turismo e Transfers\n\n## Pages\n${pageEntries}\n${officialRules}`;
 }
 
 function ensureDirectoryExists(dirPath) {

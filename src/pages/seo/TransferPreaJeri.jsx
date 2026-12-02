@@ -337,11 +337,11 @@ const TransferPreaJeri = () => {
               <ul className="text-sm text-gray-600 space-y-2 mt-2">
                 <li className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                  <span>Exigida pela Prefeitura de Jijoca para hóspedes que entram na Vila de Jericoacoara.</span>
+                  <span>Exigida ao entrar na Vila de Jericoacoara (R$ 41,50 até 10 dias; isenção até 12 anos, 60+, PCD com laudo, moradores, trabalhadores e proprietários).</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                  <span>Não está inclusa no valor do transporte; gerada online pelo site oficial.</span>
+                  <span>Não inclusa no transporte; pagamento ou solicitação de isenção via site oficial da prefeitura ou postos fiscais.</span>
                 </li>
               </ul>
             </div>

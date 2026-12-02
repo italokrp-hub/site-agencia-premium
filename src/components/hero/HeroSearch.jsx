@@ -569,7 +569,7 @@ export default function HeroSearch({ onSearch }) {
                     <div className="flex items-center justify-between pt-2 border-t border-white/10">
                       <div>
                         <p className="text-xs font-bold text-white">Crianças</p>
-                        <p className="text-[10px] text-gray-300">2 a 11 anos</p>
+                        <p className="text-[10px] text-gray-300">Até 11 anos</p>
                       </div>
                       <div className="flex items-center gap-2">
                         <button
@@ -834,7 +834,7 @@ export default function HeroSearch({ onSearch }) {
                     <div className="flex items-center justify-between pt-2 border-t border-white/10">
                       <div>
                         <p className="text-xs font-bold text-white">Crianças</p>
-                        <p className="text-[10px] text-gray-300">2 a 11 anos</p>
+                        <p className="text-[10px] text-gray-300">Até 11 anos</p>
                       </div>
                       <div className="flex items-center gap-2">
                         <button
@@ -860,6 +860,10 @@ export default function HeroSearch({ onSearch }) {
                         </button>
                       </div>
                     </div>
+
+                    <p className="text-[10px] text-gray-300 pt-1 leading-tight">
+                      * Normas CONTRAN/CTB: Proibido transporte no colo. Toda criança ocupa assento individual (dispositivo de retenção sob solicitação).
+                    </p>
 
                     <Button
                       onClick={() => setIsPaxOpen(false)}

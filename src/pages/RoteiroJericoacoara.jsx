@@ -691,7 +691,7 @@ const RoteiroJericoacoara = () => {
                 </li>
                 <li className="flex items-start gap-1.5">
                   <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                  <span>Cadeirinha infantil gratuita no privativo sob aviso.</span>
+                  <span>Normas CONTRAN/CTB: proibido ir no colo; assento individual obrigatório (cadeirinha sob solicitação prévia).</span>
                 </li>
               </ul>
             </div>

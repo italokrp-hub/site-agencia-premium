@@ -309,6 +309,18 @@ export const translations = {
           question: 'O transfer busca no aeroporto?',
           answer: 'Sim! Realizamos transfer do Aeroporto de Fortaleza (FOR), do Aeroporto de Cruz (Jeri - SBJE) e de Jijoca diretamente para Jericoacoara.',
         },
+        {
+          question: 'Crianças e bebês pagam ou podem viajar no colo no transporte?',
+          answer: 'Em cumprimento às normas do CONTRAN/CTB e órgãos fiscalizadores, é estritamente proibido o transporte de crianças ou bebês no colo. Toda criança, independentemente da idade, ocupa um assento individual no veículo e deve utilizar o dispositivo de retenção adequado (bebê conforto, cadeirinha ou assento de elevação), disponibilizado mediante solicitação prévia no ato da reserva.',
+        },
+        {
+          question: 'Como funcionam as isenções nos Beach Clubs e atrativos (Lagun Beach, Buraco Azul e Alchymist)?',
+          answer: 'As isenções aplicam-se exclusivamente aos ingressos de entrada nos atrativos específicos, e não ao transporte: o Lagun Beach e o Buraco Azul (Caiçara - Cruz/CE) concedem isenção de entrada para crianças (geralmente até 10 anos), idosos acima de 60 anos e Pessoas com Deficiência (PCD), mediante comprovação. Já o Alchymist Beach Club (Lagoa do Paraíso) NÃO possui isenção de entrada e cobra ingresso conforme tabela própria do estabelecimento.',
+        },
+        {
+          question: 'Qual o valor da Taxa de Turismo Sustentável (TTS) e quem tem direito à isenção?',
+          answer: 'O valor padrão da TTS da Vila de Jericoacoara é de R$ 41,50 por pessoa (válido por até 10 dias de permanência). Têm direito à isenção conforme legislação municipal de Jijoca de Jericoacoara: crianças com até 12 anos, idosos com mais de 60 anos, PCD (mediante laudo médico), moradores de Jijoca e familiares diretos, trabalhadores/prestadores de serviço com vínculo comprovado e proprietários de imóveis ou estabelecimentos na vila. É obrigatória a apresentação de documento oficial com foto, laudo ou comprovante, realizando o pagamento ou pedido de isenção pelo site oficial da Prefeitura de Jijoca ou nos postos fiscais de entrada.',
+        },
       ],
     },
     finalCta: {
@@ -796,6 +808,18 @@ export const translations = {
           question: 'Are tours shared or private?',
           answer: 'We offer both! Shared tours (open truck) offer great savings, while private Buggy, Quad Bike, and SW4 4x4 tours offer complete exclusivity and custom stop times.',
         },
+        {
+          question: 'Can children or infants travel on a lap during transfers and tours?',
+          answer: 'No. In strict compliance with Brazilian traffic regulations (CONTRAN/CTB), transporting children or infants on a lap is strictly prohibited. Every child, regardless of age, must occupy an individual seat and use the appropriate restraint device (infant seat, child seat, or booster), provided upon advance request at booking.',
+        },
+        {
+          question: 'How do entry exemptions work at Beach Clubs and attractions (Lagun Beach, Buraco Azul, Alchymist)?',
+          answer: 'Exemptions apply exclusively to attraction admission fees, never to agency transport: Lagun Beach and Buraco Azul (Caiçara - Cruz/CE) grant entry exemption to children (generally up to age 10), seniors over 60, and Persons with Disabilities (PCD) upon valid ID/documentation. Alchymist Beach Club (Lagoa do Paraíso) does NOT offer entry exemptions and charges standard admission according to its own policy.',
+        },
+        {
+          question: 'How much is the Sustainable Tourism Tax (TTS) in Jericoacoara and who is exempt?',
+          answer: 'The standard TTS rate is R$ 41.50 per person (valid for up to 10 days). Under Jijoca de Jericoacoara municipal law, exemptions apply to: children up to 12 years old, seniors over 60, Persons with Disabilities (PCD with medical report), residents of Jijoca and immediate family, local workers/service providers with proven employment, and property/business owners in the village. Photo ID, medical report, or proof of residency/employment is mandatory, and payment or exemption issuance must be completed on the official Prefeitura de Jijoca website or at fiscal checkpoints.',
+        },
       ],
     },
     finalCta: {
@@ -1278,6 +1302,18 @@ export const translations = {
         {
           question: '¿El transfer me recoge en el aeropuerto?',
           answer: 'Sí, realizamos recogiadas en el Aeropuerto de Fortaleza (FOR), Aeropuerto de Cruz (SBJE) y Jijoca de Jericoacoara.',
+        },
+        {
+          question: '¿Los niños o bebés pueden viajar en el regazo durante los traslados o paseos?',
+          answer: 'No. En cumplimiento estricto de las leyes de tránsito brasileñas (CONTRAN/CTB), está terminantemente prohibido transportar niños o bebés en el regazo. Todo niño, independientemente de su edad, ocupa un asiento individual y debe utilizar el dispositivo de retención adecuado (silla de bebé, silla infantil o elevador), disponible previa solicitud al reservar.',
+        },
+        {
+          question: '¿Cómo funcionan las exenciones en los Beach Clubs y atractivos (Lagun Beach, Buraco Azul y Alchymist)?',
+          answer: 'Las exenciones aplican exclusivamente a las entradas de atractivos específicos, nunca al transporte: Lagun Beach y Buraco Azul (Caiçara - Cruz/CE) ofrecen exención de entrada a niños (generalmente hasta 10 años), mayores de 60 años y personas con discapacidad (PCD) presentando comprobante. Por su parte, Alchymist Beach Club (Lagoa do Paraíso) NO tiene exención y cobra entrada según su tarifa vigente.',
+        },
+        {
+          question: '¿Cuánto cuesta la Tasa de Turismo Sostenible (TTS) y quién está exento?',
+          answer: 'La tarifa estándar de la TTS en Jericoacoara es de R$ 41,50 por persona (válida por hasta 10 días). Según la ley municipal de Jijoca de Jericoacoara, están exentos: niños de hasta 12 años, adultos mayores de 60 años, personas con discapacidad (con certificado médico), residentes de Jijoca y familiares directos, trabajadores con vínculo laboral comprobado y propietarios de inmuebles o comercios en la villa. Es obligatorio presentar documento oficial con foto o comprobante y gestionar el pago o la exención en el sitio oficial de la Prefeitura de Jijoca o en los puestos fiscales.',
         },
       ],
     },
